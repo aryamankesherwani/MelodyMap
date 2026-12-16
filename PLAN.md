@@ -81,3 +81,5 @@ Spotify login or API, playlist creation in Spotify, paid AI classification, user
 - Sample playlist works for a first-time visitor with no setup.
 - Tests pass.
 - README explains what it does, how to run it, what is planned next, and that AI assisted the coding.
+
+- `BaseCountry` field (where the artist lives, separate from `ArtistNationality`) - planned for version 2.
