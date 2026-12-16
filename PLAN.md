@@ -1,0 +1,83 @@
+# MelodyMap - Version 1 Plan
+
+A website that sorts a playlist by **song language** and **artist country**, shows the groups, lets you click an artist to see their songs, and plays 30-second previews.
+
+This file is the source of truth. Follow it. If something is not in this file, do not add it.
+
+## 1. Rules for the AI writing the code
+
+- The owner is a beginner and will review everything. Write simple, readable C#. Add short comments that explain *why*, not just what.
+- Do **one task at a time** from section 8. Stop after each task and summarize what changed and which files were touched.
+- Keep changes small. Do not refactor or add features that are not in this plan.
+- No paid services. No API keys. No secrets in the repo. No database server in version 1.
+- Keep business logic (grouping, parsing, classification) in `MelodyMap.Core`, separate from the web layer, so it can be tested.
+- Every grouping or parsing function needs unit tests, including edge cases (empty input, wrong capitalization, extra spaces, duplicates, missing values).
+- Any call to an outside service must handle failure (timeout, no result, wrong result) without crashing the page.
+
+## 2. Tech stack
+
+- C# with the installed .NET SDK, ASP.NET Core **Razor Pages** (no separate JavaScript frontend).
+- xUnit for tests.
+- Data stored in a JSON file (`songs.json`) for version 1.
+- Runs on localhost first. Hosting is decided later (around Day 9).
+
+## 3. Folder layout
+
+```
+MelodyMap/
+  MelodyMap.Core/     models, parsing, grouping, classification (no web code)
+  MelodyMap.Tests/    xUnit tests for Core
+  MelodyMap.Web/      Razor Pages site
+  data/songs.json     hand-checked dataset
+  PLAN.md
+  README.md
+```
+
+## 4. Data model
+
+`Song`: `Title`, `Artist`, `Language`, `ArtistCountry`, `Source`, `Confidence`.
+
+- `Language`: English name with a capital letter (`Hindi`, `Korean`, `Punjabi`). Use `Unknown` when not known.
+- `ArtistCountry`: the country where the artist **currently lives and works** (their base country), not where they were born. Use one fixed spelling per country (`India`, `South Korea`, `USA`). Use `Unknown` when not known. This can change over time, so treat it as hand-checked data and keep it in `songs.json`.
+- `Source`: `dataset`, `rule`, or `user`.
+- `Confidence`: `high`, `medium`, `low`, or `unknown`.
+- Language and artist country are **separate** fields. Never derive one from the other without marking it as low confidence.
+- Group keys must be consistent: compare ignoring capitalization and extra spaces.
+
+## 5. What version 1 must do
+
+1. **Input:** paste a list (one song per line, `Title - Artist`), upload a CSV, or click "Try a sample playlist". Limit a paste to 50 songs.
+2. **Classify:** look each song up in `songs.json` (match on title + artist, ignoring case and spaces). Songs not found go to `Unknown` for now.
+3. **Group:** show results grouped by language and, with a switch, grouped by artist country. Show the count per group.
+4. **Artist view:** clicking an artist shows their songs.
+5. **Previews:** for each song, look up a 30-second preview with the iTunes Search API (`https://itunes.apple.com/search?term=...&entity=song&limit=1`, no key needed). Accept the result only if the artist name appears in the returned `artistName` (it can list several artists). Cache results in memory. If there is no match, show the song without a preview.
+6. **Open in Spotify:** a plain Spotify search link built from title and artist. Do not use the Spotify API.
+7. **Never mix up** the iTunes `country` field (store region) with the artist's country.
+
+## 6. Should-have (only after section 5 works)
+
+- Language guess from the title's writing system (Devanagari, Hangul, Japanese, etc.). Latin-script titles stay `Unknown` or `low` confidence.
+- Optional artist country hint from MusicBrainz (free). It usually reflects where an artist is from, not where they live now, so always mark it `low` confidence with source `rule`. Must send a descriptive User-Agent, make at most 1 request per second, and cache results.
+- Let the user correct a classification for the current session.
+
+## 7. Out of scope for version 1
+
+Spotify login or API, playlist creation in Spotify, paid AI classification, user accounts or Google sign-in, artist photos, a database server, deployment.
+
+## 8. Task order
+
+1. Create the solution with the three projects. Move the existing `Song` class and the grouping code into `MelodyMap.Core`. Run `dotnet test`.
+2. Add the `SongOrganizer` class (group by language, group by artist country) with tests.
+3. Add the pasted-list parser and CSV reader, with tests.
+4. Add `songs.json` loading and lookup, with tests.
+5. Build the Razor Pages: input page, results page, artist page.
+6. Add the iTunes preview service and the Spotify search link.
+7. Add the should-have items from section 6, one at a time.
+8. Write the README with screenshots and setup steps.
+
+## 9. Done means
+
+- The site runs on localhost with `dotnet run`.
+- Sample playlist works for a first-time visitor with no setup.
+- Tests pass.
+- README explains what it does, how to run it, what is planned next, and that AI assisted the coding.
