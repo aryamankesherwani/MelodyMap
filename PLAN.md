@@ -69,7 +69,7 @@ Planned for version 2 (do not add now): a separate `BaseCountry` field for where
 ## 8. Task order
 
 1. Create the solution with the three projects. Move the existing `Song` class and the grouping code into `MelodyMap.Core`. Run `dotnet test`.
-2. Add the `SongOrganizer` class (group by language, group by artist nationality) with tests.
+2. Add GroupSummary (Name, Count, Songs) and a SongOrganizer class that returns summaries from SongGrouping, sorted by count (largest first, ties A to Z, 'Unknown' always last), with tests.
 3. Add the pasted-list parser and CSV reader, with tests.
 4. Add `songs.json` loading and lookup, with tests.
 5. Build the Razor Pages: input page, results page, artist page.
@@ -83,3 +83,5 @@ Planned for version 2 (do not add now): a separate `BaseCountry` field for where
 - Sample playlist works for a first-time visitor with no setup.
 - Tests pass.
 - README explains what it does, how to run it, what is planned next, and that AI assisted the coding.
+
+Known issue: a group's display name uses the first spelling seen (for example "english" or "unknown"). Fix before the web pages: show a consistent name, and update the two tests that currently accept the old behavior.
