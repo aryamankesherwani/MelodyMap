@@ -1,6 +1,6 @@
 # MelodyMap - Version 1 Plan
 
-A website that sorts a playlist by **song language** and **artist country**, shows the groups, lets you click an artist to see their songs, and plays 30-second previews.
+A website that sorts a playlist by **song language** and **artist nationality**, shows the groups, lets you click an artist to see their songs, and plays 30-second previews.
 
 This file is the source of truth. Follow it. If something is not in this file, do not add it.
 
@@ -35,39 +35,41 @@ MelodyMap/
 
 ## 4. Data model
 
-`Song`: `Title`, `Artist`, `Language`, `ArtistCountry`, `Source`, `Confidence`.
+`Song`: `Title`, `Artist`, `Language`, `ArtistNationality`, `Source`, `Confidence`.
 
 - `Language`: English name with a capital letter (`Hindi`, `Korean`, `Punjabi`). Use `Unknown` when not known.
-- `ArtistCountry`: the country where the artist **currently lives and works** (their base country), not where they were born. Use one fixed spelling per country (`India`, `South Korea`, `USA`). Use `Unknown` when not known. This can change over time, so treat it as hand-checked data and keep it in `songs.json`.
+- `ArtistNationality`: the country the artist is **from** (origin), not where they live now. Use one fixed spelling per country (`India`, `South Korea`, `USA`). Use `Unknown` when not known. If it is unclear, use `Unknown`. Keep it as hand-checked data in `songs.json`.
 - `Source`: `dataset`, `rule`, or `user`.
 - `Confidence`: `high`, `medium`, `low`, or `unknown`.
-- Language and artist country are **separate** fields. Never derive one from the other without marking it as low confidence.
+- Language and artist nationality are **separate** fields. Never derive one from the other without marking it as low confidence.
 - Group keys must be consistent: compare ignoring capitalization and extra spaces.
 
 ## 5. What version 1 must do
 
 1. **Input:** paste a list (one song per line, `Title - Artist`), upload a CSV, or click "Try a sample playlist". Limit a paste to 50 songs.
 2. **Classify:** look each song up in `songs.json` (match on title + artist, ignoring case and spaces). Songs not found go to `Unknown` for now.
-3. **Group:** show results grouped by language and, with a switch, grouped by artist country. Show the count per group.
+3. **Group:** show results grouped by language and, with a switch, grouped by artist nationality. Show the count per group.
 4. **Artist view:** clicking an artist shows their songs.
 5. **Previews:** for each song, look up a 30-second preview with the iTunes Search API (`https://itunes.apple.com/search?term=...&entity=song&limit=1`, no key needed). Accept the result only if the artist name appears in the returned `artistName` (it can list several artists). Cache results in memory. If there is no match, show the song without a preview.
 6. **Open in Spotify:** a plain Spotify search link built from title and artist. Do not use the Spotify API.
-7. **Never mix up** the iTunes `country` field (store region) with the artist's country.
+7. **Never mix up** the iTunes `country` field (store region) with the artist's nationality.
 
 ## 6. Should-have (only after section 5 works)
 
 - Language guess from the title's writing system (Devanagari, Hangul, Japanese, etc.). Latin-script titles stay `Unknown` or `low` confidence.
-- Optional artist country hint from MusicBrainz (free). It usually reflects where an artist is from, not where they live now, so always mark it `low` confidence with source `rule`. Must send a descriptive User-Agent, make at most 1 request per second, and cache results.
+- Optional artist nationality lookup from MusicBrainz (free). Always mark it `low` or `medium` confidence with source `rule`. Must send a descriptive User-Agent, make at most 1 request per second, and cache results.
 - Let the user correct a classification for the current session.
 
 ## 7. Out of scope for version 1
 
 Spotify login or API, playlist creation in Spotify, paid AI classification, user accounts or Google sign-in, artist photos, a database server, deployment.
 
+Planned for version 2 (do not add now): a separate `BaseCountry` field for where the artist lives. It stays separate from `ArtistNationality`, which is where the artist is from.
+
 ## 8. Task order
 
 1. Create the solution with the three projects. Move the existing `Song` class and the grouping code into `MelodyMap.Core`. Run `dotnet test`.
-2. Add the `SongOrganizer` class (group by language, group by artist country) with tests.
+2. Add the `SongOrganizer` class (group by language, group by artist nationality) with tests.
 3. Add the pasted-list parser and CSV reader, with tests.
 4. Add `songs.json` loading and lookup, with tests.
 5. Build the Razor Pages: input page, results page, artist page.
@@ -81,5 +83,3 @@ Spotify login or API, playlist creation in Spotify, paid AI classification, user
 - Sample playlist works for a first-time visitor with no setup.
 - Tests pass.
 - README explains what it does, how to run it, what is planned next, and that AI assisted the coding.
-
-- `BaseCountry` field (where the artist lives, separate from `ArtistNationality`) - planned for version 2.
