@@ -85,3 +85,8 @@ Planned for version 2 (do not add now): a separate `BaseCountry` field for where
 - README explains what it does, how to run it, what is planned next, and that AI assisted the coding.
 
 Known issue: a group's display name uses the first spelling seen (for example "english" or "unknown"). Fix before the web pages: show a consistent name, and update the two tests that currently accept the old behavior.
+
+Known limits (mention in README):
+- A pasted line with several artists ("Song - Artist 1 - Artist 2") splits on the last " - ", so the extra artist ends up in the title.
+- A stray quote in a CSV that is later paired with another quote can merge rows without an error message.
+- The CSV reader only accepts the column names Title and Artist (alternate names from other tools are not recognized yet).

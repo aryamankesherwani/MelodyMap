@@ -7,6 +7,8 @@ namespace MelodyMap.Core;
 /// </summary>
 public static class CsvSongReader
 {
+    public const int MaxCsvSongs = 100;
+
     public static SongParseResult Read(string? csvText)
     {
         var result = new SongParseResult();
@@ -36,16 +38,21 @@ public static class CsvSongReader
             }
         }
 
-        var rows = ParseCsvRows(csvText);
+        var (rows, parseProblems) = ParseCsvRows(csvText);
+        result.Problems.AddRange(parseProblems);
         var nonBlankRows = rows.Where(row => !IsBlankRow(row.Fields)).ToList();
 
         if (nonBlankRows.Count == 0)
         {
-            result.Problems.Add(new SongParseProblem
+            if (result.Problems.Count == 0)
             {
-                LineNumber = 1,
-                Message = "CSV input is empty. A header row with Title and Artist is required."
-            });
+                result.Problems.Add(new SongParseProblem
+                {
+                    LineNumber = 1,
+                    Message = "CSV input is empty. A header row with Title and Artist is required."
+                });
+            }
+
             return result;
         }
 
@@ -65,8 +72,22 @@ public static class CsvSongReader
             return result;
         }
 
-        foreach (var row in nonBlankRows.Skip(1))
+        for (var i = 1; i < nonBlankRows.Count; i++)
         {
+            var row = nonBlankRows[i];
+
+            if (result.Songs.Count >= MaxCsvSongs)
+            {
+                var ignoredCount = nonBlankRows.Count - i;
+                var rowWord = ignoredCount == 1 ? "row was" : "rows were";
+                result.Problems.Add(new SongParseProblem
+                {
+                    LineNumber = row.LineNumber,
+                    Message = $"Only the first {MaxCsvSongs} songs were kept; {ignoredCount} extra non-blank {rowWord} ignored."
+                });
+                break;
+            }
+
             var title = GetField(row.Fields, titleIndex);
             var artist = GetField(row.Fields, artistIndex);
 
@@ -102,27 +123,41 @@ public static class CsvSongReader
 
             var language = GetField(row.Fields, languageIndex);
             var nationality = GetField(row.Fields, nationalityIndex);
+            var hasLanguage = IsProvidedLabel(language);
+            var hasNationality = IsProvidedLabel(nationality);
 
-            result.Songs.Add(new Song
+            var song = new Song
             {
                 Title = title,
                 Artist = artist,
-                Language = string.IsNullOrEmpty(language) ? "Unknown" : language,
-                ArtistNationality = string.IsNullOrEmpty(nationality) ? "Unknown" : nationality
-            });
+                Language = hasLanguage ? language : "Unknown",
+                ArtistNationality = hasNationality ? nationality : "Unknown"
+            };
+
+            if (hasLanguage || hasNationality)
+            {
+                // Mark CSV-provided labels as user-supplied so dataset lookup does not overwrite them.
+                song.Source = "user";
+                song.Confidence = "high";
+            }
+
+            result.Songs.Add(song);
         }
 
         return result;
     }
 
-    private static List<CsvRow> ParseCsvRows(string csvText)
+    private static (List<CsvRow> Rows, List<SongParseProblem> Problems) ParseCsvRows(string csvText)
     {
         var rows = new List<CsvRow>();
+        var problems = new List<SongParseProblem>();
         var currentFields = new List<string>();
         var field = new StringBuilder();
         var inQuotes = false;
         var currentLine = 1;
         var rowStartLine = 1;
+        var quoteStartLine = 0;
+        var quoteStartIndex = -1;
 
         for (var i = 0; i < csvText.Length; i++)
         {
@@ -162,15 +197,14 @@ public static class CsvSongReader
                 {
                     field.Append(ch);
                 }
-
-                continue;
             }
-
-            if (ch == '"' && string.IsNullOrWhiteSpace(field.ToString()))
+            else if (ch == '"' && string.IsNullOrWhiteSpace(field.ToString()))
             {
                 // Allow whitespace before an opening quote so hand-edited CSVs still parse quoted commas.
                 field.Clear();
                 inQuotes = true;
+                quoteStartLine = currentLine;
+                quoteStartIndex = i;
             }
             else if (ch == ',')
             {
@@ -196,6 +230,30 @@ public static class CsvSongReader
             {
                 field.Append(ch);
             }
+
+            if (inQuotes && i == csvText.Length - 1)
+            {
+                // Skip only the broken row and resume at the next line so later rows are not swallowed.
+                problems.Add(new SongParseProblem
+                {
+                    LineNumber = quoteStartLine,
+                    Message = "Row has an unclosed quote and was skipped."
+                });
+
+                currentFields = [];
+                field.Clear();
+                inQuotes = false;
+
+                var lineEndIndex = FindLineEndIndex(csvText, quoteStartIndex);
+                if (lineEndIndex < 0)
+                {
+                    break;
+                }
+
+                i = lineEndIndex;
+                currentLine = quoteStartLine + 1;
+                rowStartLine = currentLine;
+            }
         }
 
         if (field.Length > 0 || currentFields.Count > 0)
@@ -204,7 +262,32 @@ public static class CsvSongReader
             rows.Add(new CsvRow(rowStartLine, currentFields));
         }
 
-        return rows;
+        return (rows, problems);
+    }
+
+    private static int FindLineEndIndex(string text, int startIndex)
+    {
+        for (var i = startIndex; i < text.Length; i++)
+        {
+            if (text[i] == '\r')
+            {
+                return i + 1 < text.Length && text[i + 1] == '\n' ? i + 1 : i;
+            }
+
+            if (text[i] == '\n')
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static bool IsProvidedLabel(string value)
+    {
+        // Treat "Unknown" (any case) like a blank cell so it does not count as a user-supplied label.
+        return !string.IsNullOrEmpty(value)
+            && !string.Equals(value, "Unknown", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsBlankRow(List<string> fields)
