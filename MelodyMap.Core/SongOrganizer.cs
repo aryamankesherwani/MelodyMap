@@ -7,15 +7,17 @@ public static class SongOrganizer
 {
     public static List<GroupSummary> GroupByLanguage(IEnumerable<Song>? songs)
     {
-        return BuildSortedSummaries(SongGrouping.GroupByLanguage(songs));
+        return BuildSortedSummaries(SongGrouping.GroupByLanguage(songs), song => song.Language);
     }
 
     public static List<GroupSummary> GroupByArtistNationality(IEnumerable<Song>? songs)
     {
-        return BuildSortedSummaries(SongGrouping.GroupByArtistNationality(songs));
+        return BuildSortedSummaries(SongGrouping.GroupByArtistNationality(songs), song => song.ArtistNationality);
     }
 
-    private static List<GroupSummary> BuildSortedSummaries(IEnumerable<IGrouping<string, Song>> groups)
+    private static List<GroupSummary> BuildSortedSummaries(
+        IEnumerable<IGrouping<string, Song>> groups,
+        Func<Song, string?> getField)
     {
         return groups
             .Select(group =>
@@ -23,7 +25,7 @@ public static class SongOrganizer
                 var groupSongs = group.ToList();
                 return new GroupSummary
                 {
-                    Name = group.Key,
+                    Name = ChooseDisplayName(group.Key, groupSongs, getField),
                     Count = groupSongs.Count,
                     Songs = groupSongs
                 };
@@ -33,5 +35,35 @@ public static class SongOrganizer
             .ThenByDescending(summary => summary.Count)
             .ThenBy(summary => summary.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    private static string ChooseDisplayName(
+        string groupKey,
+        List<Song> groupSongs,
+        Func<Song, string?> getField)
+    {
+        if (string.Equals(groupKey, "Unknown", StringComparison.OrdinalIgnoreCase))
+        {
+            return "Unknown";
+        }
+
+        // Pick the most common normalized spelling; break ties with ordinal order so "English" beats "english".
+        return groupSongs
+            .Select(song => NormalizeSpelling(getField(song)))
+            .GroupBy(spelling => spelling, StringComparer.Ordinal)
+            .OrderByDescending(spellingGroup => spellingGroup.Count())
+            .ThenBy(spellingGroup => spellingGroup.Key, StringComparer.Ordinal)
+            .First()
+            .Key;
+    }
+
+    private static string NormalizeSpelling(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+        {
+            return "Unknown";
+        }
+
+        return string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 }

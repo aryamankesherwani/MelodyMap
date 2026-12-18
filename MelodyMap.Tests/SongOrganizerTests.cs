@@ -93,7 +93,7 @@ public class SongOrganizerTests
         Assert.Equal(2, summaries.Count);
         Assert.Equal("India", summaries[0].Name);
         Assert.Equal(1, summaries[0].Count);
-        Assert.Equal("Unknown", summaries[1].Name, ignoreCase: true);
+        Assert.Equal("Unknown", summaries[1].Name);
         Assert.Equal(3, summaries[1].Count);
     }
 
@@ -113,7 +113,7 @@ public class SongOrganizerTests
         var summaries = SongOrganizer.GroupByLanguage(songs);
 
         Assert.Equal(3, summaries.Count);
-        Assert.Equal("english", summaries[0].Name);
+        Assert.Equal("English", summaries[0].Name);
         Assert.Equal("Hindi", summaries[1].Name);
         Assert.Equal("Punjabi", summaries[2].Name);
         Assert.All(summaries, s => Assert.Equal(2, s.Count));
@@ -189,5 +189,55 @@ public class SongOrganizerTests
         Assert.Equal("South Korea", nationalitySummaries[0].Name);
         Assert.Equal(2, nationalitySummaries[0].Count);
         Assert.Equal(2, nationalitySummaries[0].Songs.Count);
+    }
+
+    [Fact]
+    public void GroupByLanguage_MixedCapitalizationInEitherOrder_ReturnsSameDisplayName()
+    {
+        var lowerFirst = new List<Song>
+        {
+            new() { Title = "Song 1", Artist = "Artist 1", Language = "english" },
+            new() { Title = "Song 2", Artist = "Artist 2", Language = "English" }
+        };
+
+        var upperFirst = new List<Song>
+        {
+            new() { Title = "Song 1", Artist = "Artist 1", Language = "English" },
+            new() { Title = "Song 2", Artist = "Artist 2", Language = "english" }
+        };
+
+        Assert.Equal("English", Assert.Single(SongOrganizer.GroupByLanguage(lowerFirst)).Name);
+        Assert.Equal("English", Assert.Single(SongOrganizer.GroupByLanguage(upperFirst)).Name);
+    }
+
+    [Fact]
+    public void GroupByLanguage_MajoritySpellingWins()
+    {
+        var songs = new List<Song>
+        {
+            new() { Title = "Song 1", Artist = "Artist 1", Language = "English" },
+            new() { Title = "Song 2", Artist = "Artist 2", Language = "english" },
+            new() { Title = "Song 3", Artist = "Artist 3", Language = "  english  " }
+        };
+
+        var summary = Assert.Single(SongOrganizer.GroupByLanguage(songs));
+
+        Assert.Equal("english", summary.Name);
+        Assert.Equal(3, summary.Count);
+    }
+
+    [Fact]
+    public void GroupByLanguage_AllLowercaseInput_KeepsLowercaseSpelling()
+    {
+        var songs = new List<Song>
+        {
+            new() { Title = "Song 1", Artist = "Artist 1", Language = "hindi" },
+            new() { Title = "Song 2", Artist = "Artist 2", Language = "  hindi  " }
+        };
+
+        var summary = Assert.Single(SongOrganizer.GroupByLanguage(songs));
+
+        Assert.Equal("hindi", summary.Name);
+        Assert.Equal(2, summary.Count);
     }
 }
