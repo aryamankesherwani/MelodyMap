@@ -39,14 +39,14 @@ MelodyMap/
 
 - `Language`: English name with a capital letter (`Hindi`, `Korean`, `Punjabi`). Use `Unknown` when not known.
 - `ArtistNationality`: the country the artist is **from** (origin), not where they live now. Use one fixed spelling per country (`India`, `South Korea`, `USA`). Use `Unknown` when not known. If it is unclear, use `Unknown`. Keep it as hand-checked data in `songs.json`.
-- `Source`: `dataset`, `rule`, or `user`.
+- `Source`: `dataset`, `rule`, or `user`. Source is user when the label came from the user's own CSV (the Language or ArtistNationality columns). The dataset must never overwrite it.
 - `Confidence`: `high`, `medium`, `low`, or `unknown`.
 - Language and artist nationality are **separate** fields. Never derive one from the other without marking it as low confidence.
 - Group keys must be consistent: compare ignoring capitalization and extra spaces.
 
 ## 5. What version 1 must do
 
-1. **Input:** paste a list (one song per line, `Title - Artist`), upload a CSV, or click "Try a sample playlist". Limit a paste to 50 songs.
+1. **Input:** paste a list (one song per line, `Title - Artist`), upload a CSV, or click "Try a sample playlist". CSV uploads are capped at 100 songs and pasted lists at 50. Extra rows are ignored and reported in one message.
 2. **Classify:** look each song up in `songs.json` (match on title + artist, ignoring case and spaces). Songs not found go to `Unknown` for now.
 3. **Group:** show results grouped by language and, with a switch, grouped by artist nationality. Show the count per group.
 4. **Artist view:** clicking an artist shows their songs.
