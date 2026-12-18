@@ -1,0 +1,50 @@
+[
+  {
+    "Title": "Tere Naam",
+    "Artist": "Udit Narayan",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Big Dawgs",
+    "Artist": "Hanumankind",
+    "Language": "English",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Despacito",
+    "Artist": "Luis Fonsi",
+    "Language": "Spanish",
+    "ArtistNationality": "Puerto Rico"
+  },
+  {
+    "Title": "Dynamite",
+    "Artist": "BTS",
+    "Language": "English",
+    "ArtistNationality": "South Korea"
+  },
+  {
+    "Title": "The Search",
+    "Artist": "NF",
+    "Language": "English",
+    "ArtistNationality": "USA"
+  },
+  {
+    "Title": "Cheques",
+    "Artist": "Shubh",
+    "Language": "Punjabi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Tere Ho Ke Rahenge",
+    "Artist": "Arijit Singh",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Arz Kiya Hai",
+    "Artist": "Anuv Jain",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  }
+]

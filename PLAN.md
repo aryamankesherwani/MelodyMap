@@ -90,3 +90,7 @@ Known limits (mention in README):
 - A pasted line with several artists ("Song - Artist 1 - Artist 2") splits on the last " - ", so the extra artist ends up in the title.
 - A stray quote in a CSV that is later paired with another quote can merge rows without an error message.
 - The CSV reader only accepts the column names Title and Artist (alternate names from other tools are not recognized yet).
+
+Known limits (mention in README):
+- Dataset matching needs the same title spelling, so alternate spellings of Hindi titles will not match.
+- Source and Confidence describe the whole song, not each field separately.
