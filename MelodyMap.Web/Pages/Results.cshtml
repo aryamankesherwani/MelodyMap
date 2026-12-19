@@ -1,0 +1,115 @@
+@page
+@model ResultsModel
+@{
+    ViewData["Title"] = "Results";
+}
+
+@if (Model.IsExpiredOrMissing || Model.Result is null)
+{
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="alert alert-warning shadow-sm" role="alert">
+                <h1 class="h4 alert-heading mb-2">This result has expired</h1>
+                <p class="mb-3">
+                    This result expired or could not be found. Results are kept for 30 minutes, so please paste your playlist or upload a CSV again.
+                </p>
+                <a asp-page="/Index" class="btn btn-primary">Back to input page</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    var result = Model.Result;
+    var songWord = result.Songs.Count == 1 ? "song" : "songs";
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Playlist results</h1>
+            <p class="text-muted mb-0">
+                @result.Songs.Count @songWord processed,
+                grouped by <strong>@(Model.GroupByNationality ? "artist nationality" : "language")</strong>.
+            </p>
+        </div>
+        <div>
+            <a asp-page="/Index" class="btn btn-outline-secondary">Start over</a>
+        </div>
+    </div>
+
+    @if (result.Songs.Count > 0 && result.UnknownCount > 0)
+    {
+        var unknownWord = result.UnknownCount == 1 ? "song" : "songs";
+        <div class="alert alert-info" role="status">
+            @result.UnknownCount @unknownWord could not be classified.
+        </div>
+    }
+
+    @if (result.Problems.Count > 0)
+    {
+        <div class="alert alert-warning" role="alert">
+            <h2 class="h6 fw-semibold mb-2">Problems found in your input</h2>
+            <ul class="mb-0 ps-3">
+                @foreach (var problem in result.Problems)
+                {
+                    <li><strong>Line @problem.LineNumber:</strong> @problem.Message</li>
+                }
+            </ul>
+        </div>
+    }
+
+    @if (result.Songs.Count == 0)
+    {
+        <div class="card shadow-sm">
+            <div class="card-body p-4 text-center">
+                <h2 class="h5 mb-2">No songs were found</h2>
+                <p class="text-muted mb-3">
+                    We could not read any valid songs from your input. Check the format and try again.
+                </p>
+                <a asp-page="/Index" class="btn btn-primary">Back to input page</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="btn-group mb-4 d-flex d-sm-inline-flex" role="group" aria-label="Grouping option">
+            <a asp-page="/Results"
+               asp-route-id="@Model.Id"
+               asp-route-by="language"
+               class="btn @(Model.GroupByNationality ? "btn-outline-primary" : "btn-primary")">
+                Group by language
+            </a>
+            <a asp-page="/Results"
+               asp-route-id="@Model.Id"
+               asp-route-by="nationality"
+               class="btn @(Model.GroupByNationality ? "btn-primary" : "btn-outline-primary")">
+                Group by artist nationality
+            </a>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 g-3">
+            @foreach (var group in Model.Summaries)
+            {
+                var isUnknown = string.Equals(group.Name, "Unknown", StringComparison.OrdinalIgnoreCase);
+                var countLabel = group.Count == 1 ? "1 song" : $"{group.Count} songs";
+
+                <div class="col">
+                    <div class="card h-100 shadow-sm @(isUnknown ? "border-secondary-subtle" : "")">
+                        <div class="card-header d-flex justify-content-between align-items-center @(isUnknown ? "bg-light text-secondary" : "bg-white")">
+                            <span class="fw-semibold">@group.Name</span>
+                            <span class="badge rounded-pill @(isUnknown ? "text-bg-secondary" : "text-bg-primary")">@countLabel</span>
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            @foreach (var song in group.Songs)
+                            {
+                                <li class="list-group-item">
+                                    <div class="fw-medium">@song.Title</div>
+                                    <div class="small text-muted">@song.Artist</div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

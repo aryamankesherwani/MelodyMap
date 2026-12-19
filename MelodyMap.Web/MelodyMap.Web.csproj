@@ -4,6 +4,10 @@
     <ProjectReference Include="..\MelodyMap.Core\MelodyMap.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\data\songs.json" Link="data\songs.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>

@@ -1,7 +1,14 @@
+using MelodyMap.Web.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddMemoryCache();
+
+// Load the hand-checked dataset once at startup so every request reuses it.
+var datasetStore = DatasetStore.LoadFromAppDirectory(AppContext.BaseDirectory);
+builder.Services.AddSingleton(datasetStore);
 
 var app = builder.Build();
 

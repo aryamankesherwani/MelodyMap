@@ -1,10 +1,69 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Sort Your Playlist";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="row justify-content-center">
+    <div class="col-12 col-lg-8">
+        <div class="mb-4">
+            <h1 class="h2 fw-bold mb-2">Sort your playlist by language and artist nationality</h1>
+            <p class="text-muted mb-0">
+                Paste your songs or upload a CSV file to group them by song language or where each artist is from.
+            </p>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.DatasetMessage))
+        {
+            <div class="alert alert-warning" role="alert">
+                <strong>Dataset notice:</strong> @Model.DatasetMessage
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger" role="alert">
+                @Model.ErrorMessage
+            </div>
+        }
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body p-3 p-sm-4">
+                <form method="post" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label asp-for="PastedText" class="form-label fw-semibold">Paste your playlist</label>
+                        <textarea asp-for="PastedText"
+                                  class="form-control"
+                                  rows="8"
+                                  maxlength="@IndexModel.MaxPastedCharacters"
+                                  placeholder="Tere Naam - Udit Narayan&#10;Dynamite - BTS&#10;Despacito - Luis Fonsi"></textarea>
+                        <div class="form-text">
+                            One song per line in <code>Title - Artist</code> format. Up to <strong>50 songs</strong> (10,000 characters max).
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CsvFile" class="form-label fw-semibold">Or upload a CSV file</label>
+                        <input asp-for="CsvFile"
+                               type="file"
+                               class="form-control"
+                               accept=".csv,text/csv" />
+                        <div class="form-text">
+                            <code>.csv</code> only, max <strong>1 MB</strong>, up to <strong>100 songs</strong>.
+                            Must include <code>Title</code> and <code>Artist</code> columns (optional: <code>Language</code> and <code>ArtistNationality</code>).
+                            If you upload a CSV, it is used instead of the pasted box.
+                        </div>
+                    </div>
+
+                    <div class="d-grid d-sm-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Sort playlist</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <form method="post" asp-page-handler="Sample" class="d-grid d-sm-inline-block">
+            <button type="submit" class="btn btn-outline-secondary">Try a sample playlist</button>
+        </form>
+    </div>
 </div>
