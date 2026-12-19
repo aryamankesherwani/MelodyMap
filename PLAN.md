@@ -95,6 +95,11 @@ Known limits (mention in README):
 - Dataset matching needs the same title spelling, so alternate spellings of Hindi titles will not match.
 - Source and Confidence describe the whole song, not each field separately.
 
+Known limits (preview matching):
+- Accents are not ignored: "Beyoncé" will not match a request typed as "Beyonce".
+- Instrumental, karaoke, remix or live versions can match when the title contains the requested title; the first accepted result from Apple is used.
+- Apostrophes split words ("Don't" becomes "don" and "t") on both sides, so it still matches, but unusual punctuation may cause misses.
+
 Known limits (preview matching), continued:
 - A result whose title is a shorter run of words inside the requested title can match (for example "Love" for "Love Story") if the artist matches too.
 - Invisible joiner characters that some Hindi text uses (zero-width joiner, U+200D and U+200C) end a word in the middle, so a title written with them may fail to match. The same goes for rare characters outside the basic Unicode range.
