@@ -94,3 +94,7 @@ Known limits (mention in README):
 Known limits (mention in README):
 - Dataset matching needs the same title spelling, so alternate spellings of Hindi titles will not match.
 - Source and Confidence describe the whole song, not each field separately.
+
+Known limits (preview matching), continued:
+- A result whose title is a shorter run of words inside the requested title can match (for example "Love" for "Love Story") if the artist matches too.
+- Invisible joiner characters that some Hindi text uses (zero-width joiner, U+200D and U+200C) end a word in the middle, so a title written with them may fail to match. The same goes for rare characters outside the basic Unicode range.
