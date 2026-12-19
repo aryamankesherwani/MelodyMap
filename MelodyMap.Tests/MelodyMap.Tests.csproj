@@ -20,6 +20,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MelodyMap.Core\MelodyMap.Core.csproj" />
+    <ProjectReference Include="..\MelodyMap.Web\MelodyMap.Web.csproj" />
   </ItemGroup>
 
 </Project>
