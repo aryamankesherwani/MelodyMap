@@ -39,7 +39,7 @@ public class PreviewServiceTests
         Assert.Equal("https://is1-ssl.mzstatic.com/art.jpg", result.Preview.ArtworkUrl);
         Assert.Single(handler.RequestedUrls);
         Assert.Equal(
-            "https://itunes.apple.com/search?term=Tere%20Naam%20Udit%20Narayan&entity=song&limit=5",
+            "https://itunes.apple.com/search?term=Tere%20Naam%20Udit%20Narayan&entity=song&limit=15",
             handler.RequestedUrls[0]);
     }
 

@@ -153,7 +153,7 @@ public class PreviewService
     private static string BuildSearchUrl(string title, string artist, bool includeIndiaCountry)
     {
         var term = Uri.EscapeDataString($"{title} {artist}");
-        var url = $"https://itunes.apple.com/search?term={term}&entity=song&limit=5";
+        var url = $"https://itunes.apple.com/search?term={term}&entity=song&limit=15";
         return includeIndiaCountry ? $"{url}&country=IN" : url;
     }
 

@@ -422,6 +422,10 @@ public class PreviewMatcherTests
         Assert.Equal("밤편지", match.TrackName);
     }
 
+    private const string RealKesariyaJson = """
+        {"resultCount":7,"results":[{"trackName":"Kesariya (Lofi Flip)","artistName":"VIBIE, Arijit Singh & Pritam","collectionName":"Kesariya (Lofi Flip) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya1.m4a"},{"trackName":"Kesariya (Lost Frequencies Remix)","artistName":"Pritam, Arijit Singh & Lost Frequencies","collectionName":"Kesariya (Lost Frequencies Remix) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya2.m4a"},{"trackName":"Kesariya (Edward Maya Remix)","artistName":"Pritam & Arijit Singh","collectionName":"Kesariya (Edward Maya Remix) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya3.m4a"},{"trackName":"Kesariya (From \"Brahmastra\")","artistName":"Pritam, Arijit Singh & Amitabh Bhattacharya","collectionName":"Kesariya (From \"Brahmastra\") - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya4.m4a"},{"trackName":"Kesariya","artistName":"Pritam, Arijit Singh & Amitabh Bhattacharya","collectionName":"Brahmastra (Original Motion Picture Soundtrack)","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya5.m4a"},{"trackName":"Kesariya (Dance Mix)","artistName":"Pritam, Shashwat Singh, Antara Mitra & Arijit Singh","collectionName":"Brahmastra (Original Motion Picture Soundtrack)","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya6.m4a"},{"trackName":"Kesariya (Remix) [From \"Brahmastra\"]","artistName":"Pritam, Arijit Singh & DJ Chetas","collectionName":"Kesariya (Remix) [From \"Brahmastra\"] - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya9.m4a"}]}
+        """;
+
     [Fact]
     public void ChooseMatch_PreviewUrlWithNonDefaultPort8443_Rejected()
     {
@@ -441,6 +445,203 @@ public class PreviewMatcherTests
             """;
 
         var match = PreviewMatcher.ChooseMatch("Tere Naam", "Udit Narayan", json);
+
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void ChooseMatch_KesariyaFullList_ChoosesExactResultFive()
+    {
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", RealKesariyaJson);
+
+        Assert.NotNull(match);
+        Assert.EndsWith("kesariya5.m4a", match.PreviewUrl, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ChooseMatch_KesariyaWithoutResultFive_ChoosesFromBrahmastraResultFour()
+    {
+        const string json = """
+            {"resultCount":6,"results":[{"trackName":"Kesariya (Lofi Flip)","artistName":"VIBIE, Arijit Singh & Pritam","collectionName":"Kesariya (Lofi Flip) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya1.m4a"},{"trackName":"Kesariya (Lost Frequencies Remix)","artistName":"Pritam, Arijit Singh & Lost Frequencies","collectionName":"Kesariya (Lost Frequencies Remix) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya2.m4a"},{"trackName":"Kesariya (Edward Maya Remix)","artistName":"Pritam & Arijit Singh","collectionName":"Kesariya (Edward Maya Remix) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya3.m4a"},{"trackName":"Kesariya (From \"Brahmastra\")","artistName":"Pritam, Arijit Singh & Amitabh Bhattacharya","collectionName":"Kesariya (From \"Brahmastra\") - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya4.m4a"},{"trackName":"Kesariya (Dance Mix)","artistName":"Pritam, Shashwat Singh, Antara Mitra & Arijit Singh","collectionName":"Brahmastra (Original Motion Picture Soundtrack)","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya6.m4a"},{"trackName":"Kesariya (Remix) [From \"Brahmastra\"]","artistName":"Pritam, Arijit Singh & DJ Chetas","collectionName":"Kesariya (Remix) [From \"Brahmastra\"] - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya9.m4a"}]}
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", json);
+
+        Assert.NotNull(match);
+        Assert.EndsWith("kesariya4.m4a", match.PreviewUrl, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ChooseMatch_KesariyaOnlyVersionVariants_ReturnsNull()
+    {
+        const string json = """
+            {"resultCount":4,"results":[{"trackName":"Kesariya (Lofi Flip)","artistName":"VIBIE, Arijit Singh & Pritam","collectionName":"Kesariya (Lofi Flip) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya1.m4a"},{"trackName":"Kesariya (Lost Frequencies Remix)","artistName":"Pritam, Arijit Singh & Lost Frequencies","collectionName":"Kesariya (Lost Frequencies Remix) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya2.m4a"},{"trackName":"Kesariya (Edward Maya Remix)","artistName":"Pritam & Arijit Singh","collectionName":"Kesariya (Edward Maya Remix) - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya3.m4a"},{"trackName":"Kesariya (Remix) [From \"Brahmastra\"]","artistName":"Pritam, Arijit Singh & DJ Chetas","collectionName":"Kesariya (Remix) [From \"Brahmastra\"] - Single","previewUrl":"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview/kesariya9.m4a"}]}
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", json);
+
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void ChooseMatch_RequestedTitleContainsRemix_MatchesRemixResult()
+    {
+        var match = PreviewMatcher.ChooseMatch("Kesariya (Remix)", "Arijit Singh", RealKesariyaJson);
+
+        Assert.NotNull(match);
+        Assert.EndsWith("kesariya9.m4a", match.PreviewUrl, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ChooseMatch_RequestedTitleContainsLive_MatchesLiveResult()
+    {
+        const string json = """
+            {
+              "resultCount": 1,
+              "results": [
+                {
+                  "artistName": "Arijit Singh",
+                  "trackName": "Kesariya (Live)",
+                  "collectionName": "Arijit Live - Single",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/live.m4a"
+                }
+              ]
+            }
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya (Live)", "Arijit Singh", json);
+
+        Assert.NotNull(match);
+        Assert.Equal("https://audio-ssl.itunes.apple.com/live.m4a", match.PreviewUrl);
+    }
+
+    [Fact]
+    public void ChooseMatch_ExactTitleBeatsLongerTitleAppearingFirst()
+    {
+        const string json = """
+            {
+              "resultCount": 2,
+              "results": [
+                {
+                  "artistName": "Pritam & Arijit Singh",
+                  "trackName": "Kesariya (Original Motion Picture Soundtrack)",
+                  "collectionName": "Brahmastra",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/longer.m4a"
+                },
+                {
+                  "artistName": "Pritam & Arijit Singh",
+                  "trackName": "Kesariya",
+                  "collectionName": "Brahmastra",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/exact.m4a"
+                }
+              ]
+            }
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", json);
+
+        Assert.NotNull(match);
+        Assert.Equal("https://audio-ssl.itunes.apple.com/exact.m4a", match.PreviewUrl);
+    }
+
+    [Fact]
+    public void ChooseMatch_TiedMatches_KeepsAppleOrder()
+    {
+        const string json = """
+            {
+              "resultCount": 2,
+              "results": [
+                {
+                  "artistName": "Pritam & Arijit Singh",
+                  "trackName": "Kesariya (Hindi Version)",
+                  "collectionName": "Brahmastra",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/first.m4a"
+                },
+                {
+                  "artistName": "Pritam & Arijit Singh",
+                  "trackName": "Kesariya (Film Version)",
+                  "collectionName": "Brahmastra",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/second.m4a"
+                }
+              ]
+            }
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", json);
+
+        Assert.NotNull(match);
+        Assert.Equal("https://audio-ssl.itunes.apple.com/first.m4a", match.PreviewUrl);
+    }
+
+    [Fact]
+    public void ChooseMatch_VersionWordInCollectionName_DiscardsCandidate()
+    {
+        const string json = """
+            {
+              "resultCount": 1,
+              "results": [
+                {
+                  "artistName": "Arijit Singh",
+                  "trackName": "Kesariya",
+                  "collectionName": "Kesariya (Sped Up) - Single",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/spedup.m4a"
+                }
+              ]
+            }
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", json);
+
+        Assert.Null(match);
+    }
+
+    [Fact]
+    public void ChooseMatch_FromSuffixDashOrBracket_BeatsOtherSubtitle()
+    {
+        const string json = """
+            {
+              "resultCount": 2,
+              "results": [
+                {
+                  "artistName": "Arijit Singh",
+                  "trackName": "Kesariya (Hindi)",
+                  "collectionName": "Brahmastra",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/other.m4a"
+                },
+                {
+                  "artistName": "Arijit Singh",
+                  "trackName": "Kesariya - From \"Brahmastra\"",
+                  "collectionName": "Brahmastra",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/from.m4a"
+                }
+              ]
+            }
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", json);
+
+        Assert.NotNull(match);
+        Assert.Equal("https://audio-ssl.itunes.apple.com/from.m4a", match.PreviewUrl);
+    }
+
+    [Fact]
+    public void ChooseMatch_LoFiPhrase_DiscardsCandidateWhenNotRequested()
+    {
+        const string json = """
+            {
+              "resultCount": 1,
+              "results": [
+                {
+                  "artistName": "Arijit Singh",
+                  "trackName": "Kesariya (Lo-Fi)",
+                  "collectionName": "Chill Vibes",
+                  "previewUrl": "https://audio-ssl.itunes.apple.com/lofi.m4a"
+                }
+              ]
+            }
+            """;
+
+        var match = PreviewMatcher.ChooseMatch("Kesariya", "Arijit Singh", json);
 
         Assert.Null(match);
     }

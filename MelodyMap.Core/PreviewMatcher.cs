@@ -9,8 +9,36 @@ namespace MelodyMap.Core;
 /// </summary>
 public static class PreviewMatcher
 {
+    private const int ExactTitleRank = 0;
+    private const int FromSuffixRank = 1;
+    private const int OtherMatchRank = 2;
+
     private static readonly string[] MediaAllowedDomains = ["itunes.apple.com", "mzstatic.com"];
     private static readonly string[] TrackViewAllowedDomains = ["itunes.apple.com", "mzstatic.com", "music.apple.com"];
+
+    // Multi-word entries ("lo fi", "sped up") match consecutive word tokens after splitting.
+    private static readonly string[][] VersionWordSequences =
+    [
+        ["remix"],
+        ["mix"],
+        ["lofi"],
+        ["lo", "fi"],
+        ["flip"],
+        ["edit"],
+        ["karaoke"],
+        ["instrumental"],
+        ["cover"],
+        ["slowed"],
+        ["reverb"],
+        ["sped", "up"],
+        ["acoustic"],
+        ["unplugged"],
+        ["live"],
+        ["mashup"],
+        ["tribute"],
+        ["reprise"],
+        ["dance"]
+    ];
 
     public static PreviewInfo? ChooseMatch(string? title, string? artist, string? itunesJson)
     {
@@ -47,6 +75,10 @@ public static class PreviewMatcher
                 return null;
             }
 
+            PreviewInfo? bestMatch = null;
+            var bestRank = int.MaxValue;
+            var bestExtraWords = int.MaxValue;
+
             foreach (var item in resultsElement.EnumerateArray())
             {
                 if (item.ValueKind != JsonValueKind.Object)
@@ -56,9 +88,16 @@ public static class PreviewMatcher
 
                 var resultArtist = GetStringProperty(item, "artistName");
                 var resultTrack = GetStringProperty(item, "trackName");
+                var resultTrackWords = SplitIntoWords(resultTrack);
 
                 if (!ArtistMatches(resultArtist, requestedArtistWords)
-                    || !TitleMatches(resultTrack, requestedTitleWords))
+                    || !TitleMatches(resultTrackWords, requestedTitleWords))
+                {
+                    continue;
+                }
+
+                var resultCollectionWords = SplitIntoWords(GetStringProperty(item, "collectionName"));
+                if (HasUnrequestedVersionWord(resultTrackWords, resultCollectionWords, requestedTitleWords))
                 {
                     continue;
                 }
@@ -70,10 +109,23 @@ public static class PreviewMatcher
                     continue;
                 }
 
+                var rank = GetMatchRank(resultTrack, resultTrackWords, requestedTitleWords);
+                var extraWords = rank == OtherMatchRank
+                    ? Math.Abs(resultTrackWords.Length - requestedTitleWords.Length)
+                    : 0;
+
+                // Only replace on a strictly better match so Apple's order wins any tie.
+                if (rank > bestRank || (rank == bestRank && extraWords >= bestExtraWords))
+                {
+                    continue;
+                }
+
                 var artworkUrl = GetSafeUrl(GetStringProperty(item, "artworkUrl100"), MediaAllowedDomains);
                 var trackViewUrl = GetSafeUrl(GetStringProperty(item, "trackViewUrl"), TrackViewAllowedDomains);
 
-                return new PreviewInfo
+                bestRank = rank;
+                bestExtraWords = extraWords;
+                bestMatch = new PreviewInfo
                 {
                     TrackName = resultTrack,
                     ArtistName = resultArtist,
@@ -82,9 +134,9 @@ public static class PreviewMatcher
                     TrackViewUrl = trackViewUrl
                 };
             }
-        }
 
-        return null;
+            return bestMatch;
+        }
     }
 
     private static bool ArtistMatches(string resultArtist, string[] requestedArtistWords)
@@ -93,9 +145,8 @@ public static class PreviewMatcher
         return ContainsWordSequence(resultArtistWords, requestedArtistWords);
     }
 
-    private static bool TitleMatches(string resultTrack, string[] requestedTitleWords)
+    private static bool TitleMatches(string[] resultTrackWords, string[] requestedTitleWords)
     {
-        var resultTrackWords = SplitIntoWords(resultTrack);
         if (resultTrackWords.Length == 0)
         {
             return false;
@@ -104,6 +155,107 @@ public static class PreviewMatcher
         // Accept either direction so soundtrack suffixes or shorter track names still match.
         return ContainsWordSequence(resultTrackWords, requestedTitleWords)
             || ContainsWordSequence(requestedTitleWords, resultTrackWords);
+    }
+
+    private static bool HasUnrequestedVersionWord(
+        string[] resultTrackWords,
+        string[] resultCollectionWords,
+        string[] requestedTitleWords)
+    {
+        foreach (var versionWords in VersionWordSequences)
+        {
+            // Keep alternate versions when the user explicitly asked for that word in the title.
+            if (ContainsWordSequence(requestedTitleWords, versionWords))
+            {
+                continue;
+            }
+
+            if (ContainsWordSequence(resultTrackWords, versionWords)
+                || ContainsWordSequence(resultCollectionWords, versionWords))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static int GetMatchRank(string resultTrack, string[] resultTrackWords, string[] requestedTitleWords)
+    {
+        if (resultTrackWords.Length == requestedTitleWords.Length
+            && ContainsWordSequence(resultTrackWords, requestedTitleWords))
+        {
+            return ExactTitleRank;
+        }
+
+        if (StartsWithTitleFollowedByFromPart(resultTrack, requestedTitleWords))
+        {
+            return FromSuffixRank;
+        }
+
+        return OtherMatchRank;
+    }
+
+    private static bool StartsWithTitleFollowedByFromPart(string resultTrack, string[] requestedTitleWords)
+    {
+        var lower = resultTrack.ToLowerInvariant();
+        var index = 0;
+
+        // Walk using the same word boundaries as SplitIntoWords so we can check the exact separator.
+        foreach (var expectedWord in requestedTitleWords)
+        {
+            while (index < lower.Length && !IsWordCharacter(lower[index]))
+            {
+                index++;
+            }
+
+            var wordStart = index;
+            while (index < lower.Length && IsWordCharacter(lower[index]))
+            {
+                index++;
+            }
+
+            if (!string.Equals(lower[wordStart..index], expectedWord, StringComparison.Ordinal))
+            {
+                return false;
+            }
+        }
+
+        // Skip whitespace and any closing bracket wrapping the matched title (e.g. "Kesariya (Remix) [From ...]").
+        while (index < lower.Length && (char.IsWhiteSpace(lower[index]) || lower[index] is ')' or ']' or '}'))
+        {
+            index++;
+        }
+
+        if (index >= lower.Length || !IsPartSeparator(lower[index]))
+        {
+            return false;
+        }
+
+        index++;
+        while (index < lower.Length && (char.IsWhiteSpace(lower[index]) || IsPartSeparator(lower[index])))
+        {
+            index++;
+        }
+
+        // Stop on closing brackets or punctuation so empty brackets like "()" do not fall through to "from".
+        if (index >= lower.Length || !IsWordCharacter(lower[index]))
+        {
+            return false;
+        }
+
+        var firstWordStart = index;
+        while (index < lower.Length && IsWordCharacter(lower[index]))
+        {
+            index++;
+        }
+
+        return string.Equals(lower[firstWordStart..index], "from", StringComparison.Ordinal);
+    }
+
+    private static bool IsPartSeparator(char ch)
+    {
+        return ch is '(' or '[' or '{' or '-' or '\u2013' or '\u2014';
     }
 
     private static bool ContainsWordSequence(string[] haystack, string[] needle)
