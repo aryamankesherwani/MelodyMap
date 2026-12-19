@@ -1,0 +1,27 @@
+@page
+@model NotFoundModel
+@{
+    ViewData["Title"] = Model.IsNotFound ? "Page not found" : "Request error";
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="alert alert-warning shadow-sm" role="alert">
+            @if (Model.IsNotFound)
+            {
+                <h1 class="h4 alert-heading mb-2">Page not found</h1>
+                <p class="mb-3">
+                    Sorry, we could not find that page. The link may be incorrect or the page may have moved.
+                </p>
+            }
+            else
+            {
+                <h1 class="h4 alert-heading mb-2">Could not load this page</h1>
+                <p class="mb-3">
+                    Sorry, your request could not be completed. Please try again from the input page.
+                </p>
+            }
+            <a asp-page="/Index" class="btn btn-primary">Back to input page</a>
+        </div>
+    </div>
+</div>

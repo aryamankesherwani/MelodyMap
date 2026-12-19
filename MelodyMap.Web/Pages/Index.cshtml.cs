@@ -7,6 +7,10 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace MelodyMap.Web.Pages;
 
+// Cap total request size at 2 MB to reject oversized uploads before the 1 MB CSV check runs
+// and prevent unnecessary memory or bandwidth use. Razor Pages applies this attribute at the page level.
+[RequestSizeLimit(2 * 1024 * 1024)]
+[RequestFormLimits(MultipartBodyLengthLimit = 2 * 1024 * 1024)]
 public class IndexModel : PageModel
 {
     public const int MaxPastedCharacters = 10_000;

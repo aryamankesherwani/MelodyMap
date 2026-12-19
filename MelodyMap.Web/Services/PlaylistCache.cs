@@ -18,7 +18,9 @@ public static class PlaylistCache
             result,
             new MemoryCacheEntryOptions
             {
-                AbsoluteExpirationRelativeToNow = Expiration
+                AbsoluteExpirationRelativeToNow = Expiration,
+                // Every result counts as 1 unit toward the 200-entry SizeLimit configured in Program.cs.
+                Size = 1
             });
         return id;
     }

@@ -101,9 +101,22 @@ else
                         <ul class="list-group list-group-flush">
                             @foreach (var song in group.Songs)
                             {
+                                var otherLabel = Model.GroupByNationality ? song.Language : song.ArtistNationality;
+                                var showOtherLabel = !string.IsNullOrWhiteSpace(otherLabel)
+                                    && !string.Equals(otherLabel.Trim(), "Unknown", StringComparison.OrdinalIgnoreCase);
+
                                 <li class="list-group-item">
                                     <div class="fw-medium">@song.Title</div>
-                                    <div class="small text-muted">@song.Artist</div>
+                                    <div class="small">
+                                        <a asp-page="/Artist"
+                                           asp-route-id="@Model.Id"
+                                           asp-route-name="@song.Artist"
+                                           class="link-secondary text-decoration-none">@song.Artist</a>
+                                    </div>
+                                    @if (showOtherLabel)
+                                    {
+                                        <div class="small text-muted">@otherLabel</div>
+                                    }
                                 </li>
                             }
                         </ul>

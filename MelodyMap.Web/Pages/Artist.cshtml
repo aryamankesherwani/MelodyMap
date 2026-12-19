@@ -1,0 +1,70 @@
+@page
+@model ArtistModel
+@{
+    ViewData["Title"] = Model.Songs.Count > 0 ? Model.DisplayArtistName : "Artist";
+}
+
+@if (Model.IsExpiredOrMissing)
+{
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="alert alert-warning shadow-sm" role="alert">
+                <h1 class="h4 alert-heading mb-2">This result has expired</h1>
+                <p class="mb-3">
+                    This playlist result expired or could not be found. Results are kept for 30 minutes, so please paste your playlist or upload a CSV again.
+                </p>
+                <a asp-page="/Index" class="btn btn-primary">Back to input page</a>
+            </div>
+        </div>
+    </div>
+}
+else if (Model.Songs.Count == 0)
+{
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="alert alert-info shadow-sm" role="alert">
+                <h1 class="h4 alert-heading mb-2">No songs found</h1>
+                <p class="mb-3">
+                    @if (!string.IsNullOrWhiteSpace(Model.DisplayArtistName))
+                    {
+                        <text>We could not find any songs by <strong>@Model.DisplayArtistName</strong> in this playlist.</text>
+                    }
+                    else
+                    {
+                        <text>We could not find any songs for that artist in this playlist.</text>
+                    }
+                </p>
+                <a asp-page="/Index" class="btn btn-primary">Back to input page</a>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    var countLabel = Model.Songs.Count == 1 ? "1 song" : $"{Model.Songs.Count} songs";
+
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+        <div>
+            <h1 class="h2 fw-bold mb-1">@Model.DisplayArtistName</h1>
+            <p class="text-muted mb-0">@countLabel in your playlist</p>
+        </div>
+        <div>
+            <a asp-page="/Results" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Back to results</a>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <ul class="list-group list-group-flush">
+            @foreach (var song in Model.Songs)
+            {
+                <li class="list-group-item py-3">
+                    <div class="fw-semibold mb-1">@song.Title</div>
+                    <div class="d-flex flex-wrap gap-3 small text-muted">
+                        <span>Language: <strong class="text-body">@song.Language</strong></span>
+                        <span>Artist nationality: <strong class="text-body">@song.ArtistNationality</strong></span>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+}
