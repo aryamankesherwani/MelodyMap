@@ -6,6 +6,7 @@ using Microsoft.Extensions.Caching.Memory;
 
 namespace MelodyMap.Web.Pages;
 
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class ResultsModel : PageModel
 {
     private readonly IMemoryCache _cache;

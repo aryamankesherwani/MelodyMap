@@ -74,6 +74,36 @@ builder.Services.AddSingleton(datasetStore);
 
 var app = builder.Build();
 
+// Register at the start of the pipeline so normal, error, 404, and 429 responses all get these headers.
+var isDevelopment = app.Environment.IsDevelopment();
+var contentSecurityPolicy = ContentSecurityPolicy.Build();
+app.Use(async (context, next) =>
+{
+    context.Response.OnStarting(() =>
+    {
+        var headers = context.Response.Headers;
+
+        // Stops browsers from guessing a different content type (MIME sniffing).
+        headers["X-Content-Type-Options"] = "nosniff";
+        // Prevents leaking the current page URL (which can include a playlist ID) to other sites.
+        headers["Referrer-Policy"] = "no-referrer";
+        // Blocks embedding the site in frames or iframes to prevent clickjacking.
+        headers["X-Frame-Options"] = "DENY";
+        // Disables browser features this app does not use (camera, microphone, location).
+        headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+
+        if (!isDevelopment)
+        {
+            // Restricts allowed sources for images, audio, styles, scripts, objects, forms, and frames.
+            headers["Content-Security-Policy"] = contentSecurityPolicy;
+        }
+
+        return Task.CompletedTask;
+    });
+
+    await next(context);
+});
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
