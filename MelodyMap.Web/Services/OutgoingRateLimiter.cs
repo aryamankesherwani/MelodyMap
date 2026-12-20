@@ -1,7 +1,7 @@
 namespace MelodyMap.Web.Services;
 
 /// <summary>
-/// Counts outgoing iTunes requests in a one-minute window so the whole app stays within the limit.
+/// Counts outgoing iTunes requests in a sliding window so the whole app stays within the limit.
 /// </summary>
 public class OutgoingRateLimiter
 {
@@ -9,8 +9,7 @@ public class OutgoingRateLimiter
     private readonly int _maxRequests;
     private readonly TimeSpan _window;
     private readonly TimeProvider _timeProvider;
-    private DateTimeOffset _windowStart;
-    private int _count;
+    private readonly Queue<DateTimeOffset> _requestTimestamps = new();
 
     public OutgoingRateLimiter(int maxRequests = 15, TimeSpan? window = null, TimeProvider? timeProvider = null)
     {
@@ -19,27 +18,28 @@ public class OutgoingRateLimiter
         _maxRequests = maxRequests;
         _window = window ?? TimeSpan.FromMinutes(1);
         _timeProvider = timeProvider ?? TimeProvider.System;
-        _windowStart = _timeProvider.GetUtcNow();
     }
 
     public bool TryAcquire()
     {
-        // Lock so simultaneous requests cannot both read the old count and exceed the limit.
+        // Lock so simultaneous requests cannot both read the old timestamps and exceed the limit.
         lock (_lock)
         {
             var now = _timeProvider.GetUtcNow();
-            if (now - _windowStart >= _window)
+            var cutoff = now - _window;
+
+            // Drop timestamps that have fallen outside the sliding window.
+            while (_requestTimestamps.Count > 0 && _requestTimestamps.Peek() <= cutoff)
             {
-                _windowStart = now;
-                _count = 0;
+                _requestTimestamps.Dequeue();
             }
 
-            if (_count >= _maxRequests)
+            if (_requestTimestamps.Count >= _maxRequests)
             {
                 return false;
             }
 
-            _count++;
+            _requestTimestamps.Enqueue(now);
             return true;
         }
     }

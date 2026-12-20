@@ -139,6 +139,96 @@ public class PreviewServiceTests
         Assert.Equal(15, handler.RequestedUrls.Count);
     }
 
+    [Fact]
+    public async Task GetPreviewAsync_CallerCancelledDuringRequest_DoesNotCacheAndLaterCallRequestsAgain()
+    {
+        using var cts = new CancellationTokenSource();
+        var attempt = 0;
+        var handler = new FakeHttpMessageHandler((_, token) =>
+        {
+            attempt++;
+            if (attempt == 1)
+            {
+                cts.Cancel();
+                throw new TaskCanceledException("Visitor left", null, token);
+            }
+
+            return Task.FromResult(JsonResponse(FoundTereNaamJson));
+        });
+        using var cache = CreateCache();
+        var service = CreateService(handler, cache, new OutgoingRateLimiter());
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => service.GetPreviewAsync("Tere Naam", "Udit Narayan", cts.Token));
+        Assert.Single(handler.RequestedUrls);
+
+        var later = await service.GetPreviewAsync("Tere Naam", "Udit Narayan");
+        Assert.Equal(PreviewLookupStatus.Found, later.Status);
+        Assert.NotNull(later.Preview);
+        Assert.Equal(2, handler.RequestedUrls.Count);
+    }
+
+    [Fact]
+    public async Task GetPreviewAsync_CallerAlreadyCancelled_DoesNotCacheOrUseLimiterSlot()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var handler = new FakeHttpMessageHandler((_, _) =>
+            Task.FromResult(JsonResponse(FoundTereNaamJson)));
+        using var cache = CreateCache();
+        var limiter = new OutgoingRateLimiter(maxRequests: 1, window: TimeSpan.FromMinutes(1));
+        var service = CreateService(handler, cache, limiter);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => service.GetPreviewAsync("Tere Naam", "Udit Narayan", cts.Token));
+        Assert.Empty(handler.RequestedUrls);
+
+        var later = await service.GetPreviewAsync("Tere Naam", "Udit Narayan");
+        Assert.Equal(PreviewLookupStatus.Found, later.Status);
+        Assert.Single(handler.RequestedUrls);
+    }
+
+    [Fact]
+    public async Task GetPreviewAsync_TimeoutWithoutCancellation_CachesFailedResult()
+    {
+        var handler = new FakeHttpMessageHandler((_, _) =>
+            throw new TaskCanceledException("Simulated timeout"));
+        using var cache = CreateCache();
+        var service = CreateService(handler, cache, new OutgoingRateLimiter());
+
+        var first = await service.GetPreviewAsync("Tere Naam", "Udit Narayan");
+        var second = await service.GetPreviewAsync("Tere Naam", "Udit Narayan");
+
+        Assert.Equal(PreviewLookupStatus.Failed, first.Status);
+        Assert.Equal(PreviewLookupStatus.Failed, second.Status);
+        Assert.Single(handler.RequestedUrls);
+    }
+
+    [Fact]
+    public async Task GetPreviewAsync_IndiaRetry_UsesTwoLimiterSlots()
+    {
+        var handler = new FakeHttpMessageHandler((request, _) =>
+        {
+            var url = request.RequestUri?.AbsoluteUri ?? "";
+            var json = url.Contains("country=IN", StringComparison.Ordinal)
+                ? FoundTereNaamJson
+                : EmptyResultsJson;
+            return Task.FromResult(JsonResponse(json));
+        });
+        using var cache = CreateCache();
+        var limiter = new OutgoingRateLimiter(maxRequests: 2, window: TimeSpan.FromMinutes(1));
+        var service = CreateService(handler, cache, limiter);
+
+        var result = await service.GetPreviewAsync("Tere Naam", "Udit Narayan");
+
+        Assert.Equal(PreviewLookupStatus.Found, result.Status);
+        Assert.Equal(2, handler.RequestedUrls.Count);
+
+        var next = await service.GetPreviewAsync("Another Song", "Another Artist");
+        Assert.Equal(PreviewLookupStatus.TemporarilyUnavailable, next.Status);
+        Assert.Equal(2, handler.RequestedUrls.Count);
+    }
+
     private static IMemoryCache CreateCache()
     {
         return new MemoryCache(new MemoryCacheOptions { SizeLimit = 500 });

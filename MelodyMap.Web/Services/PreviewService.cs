@@ -102,6 +102,9 @@ public class PreviewService
         string artist,
         CancellationToken cancellationToken)
     {
+        // If the visitor already left, stop before using a rate-limiter slot or calling iTunes.
+        cancellationToken.ThrowIfCancellationRequested();
+
         if (!_rateLimiter.TryAcquire())
         {
             return PreviewLookupResult.TemporarilyUnavailable();
@@ -127,6 +130,11 @@ public class PreviewService
             return match is not null
                 ? PreviewLookupResult.Found(match)
                 : PreviewLookupResult.NotFound();
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The visitor left; let cancellation propagate so nothing is cached as a failure.
+            throw;
         }
         catch (Exception ex) when (ex is HttpRequestException
             or OperationCanceledException
