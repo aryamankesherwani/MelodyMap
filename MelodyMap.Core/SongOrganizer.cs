@@ -5,12 +5,12 @@ namespace MelodyMap.Core;
 /// </summary>
 public static class SongOrganizer
 {
-    public static List<GroupSummary> GroupByLanguage(IEnumerable<Song>? songs)
+    public static List<GroupSummary> SummarizeByLanguage(IEnumerable<Song>? songs)
     {
         return BuildSortedSummaries(SongGrouping.GroupByLanguage(songs), song => song.Language);
     }
 
-    public static List<GroupSummary> GroupByArtistNationality(IEnumerable<Song>? songs)
+    public static List<GroupSummary> SummarizeByArtistNationality(IEnumerable<Song>? songs)
     {
         return BuildSortedSummaries(SongGrouping.GroupByArtistNationality(songs), song => song.ArtistNationality);
     }
@@ -26,7 +26,6 @@ public static class SongOrganizer
                 return new GroupSummary
                 {
                     Name = ChooseDisplayName(group.Key, groupSongs, getField),
-                    Count = groupSongs.Count,
                     Songs = groupSongs
                 };
             })
@@ -59,11 +58,7 @@ public static class SongOrganizer
 
     private static string NormalizeSpelling(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "Unknown";
-        }
-
-        return string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var normalized = TextRules.NormalizeSpaces(value);
+        return normalized.Length == 0 ? "Unknown" : normalized;
     }
 }

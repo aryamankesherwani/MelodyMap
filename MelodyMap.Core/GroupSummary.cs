@@ -6,6 +6,6 @@ namespace MelodyMap.Core;
 public class GroupSummary
 {
     public string Name { get; set; } = "";
-    public int Count { get; set; }
+    public int Count => Songs.Count;
     public List<Song> Songs { get; set; } = [];
 }

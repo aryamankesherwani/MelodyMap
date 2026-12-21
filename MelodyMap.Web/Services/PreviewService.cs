@@ -35,8 +35,8 @@ public class PreviewService
         string? artist,
         CancellationToken cancellationToken = default)
     {
-        var normalizedTitle = NormalizeText(title);
-        var normalizedArtist = NormalizeText(artist);
+        var normalizedTitle = TextRules.NormalizeSpaces(title);
+        var normalizedArtist = TextRules.NormalizeSpaces(artist);
 
         if (normalizedTitle.Length == 0 || normalizedArtist.Length == 0)
         {
@@ -187,15 +187,5 @@ public class PreviewService
     {
         // Use a null separator and lowercasing so case/space differences share one cache entry.
         return $"preview:{normalizedTitle.ToLowerInvariant()}\0{normalizedArtist.ToLowerInvariant()}";
-    }
-
-    private static string NormalizeText(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "";
-        }
-
-        return string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
     }
 }

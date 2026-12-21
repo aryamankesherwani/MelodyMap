@@ -60,8 +60,8 @@ public class SongModel : PageModel
 
     private static Song? FindSong(IEnumerable<Song> songs, string? title, string? artist)
     {
-        var targetTitle = NormalizeText(title);
-        var targetArtist = NormalizeText(artist);
+        var targetTitle = TextRules.NormalizeSpaces(title);
+        var targetArtist = TextRules.NormalizeSpaces(artist);
 
         if (targetTitle.Length == 0 || targetArtist.Length == 0)
         {
@@ -70,17 +70,7 @@ public class SongModel : PageModel
 
         return songs.FirstOrDefault(song =>
             song is not null
-            && string.Equals(NormalizeText(song.Title), targetTitle, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(NormalizeText(song.Artist), targetArtist, StringComparison.OrdinalIgnoreCase));
-    }
-
-    private static string NormalizeText(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "";
-        }
-
-        return string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            && string.Equals(TextRules.NormalizeSpaces(song.Title), targetTitle, StringComparison.OrdinalIgnoreCase)
+            && string.Equals(TextRules.NormalizeSpaces(song.Artist), targetArtist, StringComparison.OrdinalIgnoreCase));
     }
 }

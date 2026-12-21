@@ -113,8 +113,8 @@ public static class SongDataset
 
                 var language = GetStringProperty(element, "Language");
                 var nationality = GetStringProperty(element, "ArtistNationality");
-                var hasLanguage = IsProvidedLabel(language);
-                var hasNationality = IsProvidedLabel(nationality);
+                var hasLanguage = !TextRules.IsMissingLabel(language);
+                var hasNationality = !TextRules.IsMissingLabel(nationality);
 
                 result.Songs.Add(new Song
                 {
@@ -154,13 +154,13 @@ public static class SongDataset
 
         var filledAnyField = false;
 
-        if (!IsProvidedLabel(copy.Language) && IsProvidedLabel(match.Language))
+        if (TextRules.IsMissingLabel(copy.Language) && !TextRules.IsMissingLabel(match.Language))
         {
             copy.Language = match.Language.Trim();
             filledAnyField = true;
         }
 
-        if (!IsProvidedLabel(copy.ArtistNationality) && IsProvidedLabel(match.ArtistNationality))
+        if (TextRules.IsMissingLabel(copy.ArtistNationality) && !TextRules.IsMissingLabel(match.ArtistNationality))
         {
             copy.ArtistNationality = match.ArtistNationality.Trim();
             filledAnyField = true;
@@ -204,30 +204,9 @@ public static class SongDataset
         return "";
     }
 
-    private static bool IsProvidedLabel(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return false;
-        }
-
-        // Treat "Unknown" (any capitalization, with surrounding spaces) as missing.
-        return !string.Equals(value.Trim(), "Unknown", StringComparison.OrdinalIgnoreCase);
-    }
-
     private static string BuildMatchKey(string? title, string? artist)
     {
         // Use a null separator so normalized title/artist boundaries cannot collide.
-        return $"{NormalizeText(title)}\0{NormalizeText(artist)}";
-    }
-
-    private static string NormalizeText(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "";
-        }
-
-        return string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return $"{TextRules.NormalizeSpaces(title)}\0{TextRules.NormalizeSpaces(artist)}";
     }
 }

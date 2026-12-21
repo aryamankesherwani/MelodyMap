@@ -17,7 +17,7 @@ public class SongOrganizerTests
             new() { Title = "Song 6", Artist = "Artist 6", Language = "English" }
         };
 
-        var summaries = SongOrganizer.GroupByLanguage(songs);
+        var summaries = SongOrganizer.SummarizeByLanguage(songs);
 
         Assert.Equal(3, summaries.Count);
         Assert.Equal("English", summaries[0].Name);
@@ -44,7 +44,7 @@ public class SongOrganizerTests
             new() { Title = "Song 6", Artist = "Artist 6", ArtistNationality = "South Korea" }
         };
 
-        var summaries = SongOrganizer.GroupByArtistNationality(songs);
+        var summaries = SongOrganizer.SummarizeByArtistNationality(songs);
 
         Assert.Equal(3, summaries.Count);
         Assert.Equal("South Korea", summaries[0].Name);
@@ -68,7 +68,7 @@ public class SongOrganizerTests
             new() { Title = "Song 6", Artist = "Artist 6", Language = "Hindi" }
         };
 
-        var summaries = SongOrganizer.GroupByLanguage(songs);
+        var summaries = SongOrganizer.SummarizeByLanguage(songs);
 
         Assert.Equal(3, summaries.Count);
         Assert.Equal("Hindi", summaries[0].Name);
@@ -88,7 +88,7 @@ public class SongOrganizerTests
             new() { Title = "Song 4", Artist = "Artist 4", ArtistNationality = "India" }
         };
 
-        var summaries = SongOrganizer.GroupByArtistNationality(songs);
+        var summaries = SongOrganizer.SummarizeByArtistNationality(songs);
 
         Assert.Equal(2, summaries.Count);
         Assert.Equal("India", summaries[0].Name);
@@ -110,7 +110,7 @@ public class SongOrganizerTests
             new() { Title = "Song 6", Artist = "Artist 6", Language = "Hindi" }
         };
 
-        var summaries = SongOrganizer.GroupByLanguage(songs);
+        var summaries = SongOrganizer.SummarizeByLanguage(songs);
 
         Assert.Equal(3, summaries.Count);
         Assert.Equal("English", summaries[0].Name);
@@ -129,7 +129,7 @@ public class SongOrganizerTests
             new() { Title = "Song 3", Artist = "Artist 3", ArtistNationality = "India" }
         };
 
-        var summaries = SongOrganizer.GroupByArtistNationality(songs);
+        var summaries = SongOrganizer.SummarizeByArtistNationality(songs);
 
         Assert.Equal(["Brazil", "India", "USA"], summaries.Select(s => s.Name));
     }
@@ -137,15 +137,15 @@ public class SongOrganizerTests
     [Fact]
     public void GroupByLanguage_EmptyOrNullInput_ReturnsEmpty()
     {
-        Assert.Empty(SongOrganizer.GroupByLanguage(new List<Song>()));
-        Assert.Empty(SongOrganizer.GroupByLanguage(null));
+        Assert.Empty(SongOrganizer.SummarizeByLanguage(new List<Song>()));
+        Assert.Empty(SongOrganizer.SummarizeByLanguage(null));
     }
 
     [Fact]
     public void GroupByArtistNationality_EmptyOrNullInput_ReturnsEmpty()
     {
-        Assert.Empty(SongOrganizer.GroupByArtistNationality(new List<Song>()));
-        Assert.Empty(SongOrganizer.GroupByArtistNationality(null));
+        Assert.Empty(SongOrganizer.SummarizeByArtistNationality(new List<Song>()));
+        Assert.Empty(SongOrganizer.SummarizeByArtistNationality(null));
     }
 
     [Fact]
@@ -158,8 +158,8 @@ public class SongOrganizerTests
             new() { Title = "Butter", Artist = "BTS", Language = "English", ArtistNationality = "South Korea" }
         };
 
-        var languageSummaries = SongOrganizer.GroupByLanguage(songs);
-        var nationalitySummaries = SongOrganizer.GroupByArtistNationality(songs);
+        var languageSummaries = SongOrganizer.SummarizeByLanguage(songs);
+        var nationalitySummaries = SongOrganizer.SummarizeByArtistNationality(songs);
 
         Assert.Equal(2, languageSummaries.Count);
         Assert.Equal(2, languageSummaries.Sum(s => s.Count));
@@ -177,8 +177,8 @@ public class SongOrganizerTests
             new() { Title = "Dynamite", Artist = "BTS", Language = "Korean", ArtistNationality = "South Korea" }
         };
 
-        var languageSummaries = SongOrganizer.GroupByLanguage(songs);
-        var nationalitySummaries = SongOrganizer.GroupByArtistNationality(songs);
+        var languageSummaries = SongOrganizer.SummarizeByLanguage(songs);
+        var nationalitySummaries = SongOrganizer.SummarizeByArtistNationality(songs);
 
         Assert.Single(languageSummaries);
         Assert.Equal("Korean", languageSummaries[0].Name);
@@ -206,8 +206,8 @@ public class SongOrganizerTests
             new() { Title = "Song 2", Artist = "Artist 2", Language = "english" }
         };
 
-        Assert.Equal("English", Assert.Single(SongOrganizer.GroupByLanguage(lowerFirst)).Name);
-        Assert.Equal("English", Assert.Single(SongOrganizer.GroupByLanguage(upperFirst)).Name);
+        Assert.Equal("English", Assert.Single(SongOrganizer.SummarizeByLanguage(lowerFirst)).Name);
+        Assert.Equal("English", Assert.Single(SongOrganizer.SummarizeByLanguage(upperFirst)).Name);
     }
 
     [Fact]
@@ -220,7 +220,7 @@ public class SongOrganizerTests
             new() { Title = "Song 3", Artist = "Artist 3", Language = "  english  " }
         };
 
-        var summary = Assert.Single(SongOrganizer.GroupByLanguage(songs));
+        var summary = Assert.Single(SongOrganizer.SummarizeByLanguage(songs));
 
         Assert.Equal("english", summary.Name);
         Assert.Equal(3, summary.Count);
@@ -235,7 +235,7 @@ public class SongOrganizerTests
             new() { Title = "Song 2", Artist = "Artist 2", Language = "  hindi  " }
         };
 
-        var summary = Assert.Single(SongOrganizer.GroupByLanguage(songs));
+        var summary = Assert.Single(SongOrganizer.SummarizeByLanguage(songs));
 
         Assert.Equal("hindi", summary.Name);
         Assert.Equal(2, summary.Count);

@@ -22,11 +22,11 @@ public static class PlaylistProcessor
             return [];
         }
 
-        var targetArtist = NormalizeText(artistName);
+        var targetArtist = TextRules.NormalizeSpaces(artistName);
 
         return songs
             .Where(song => song is not null
-                && string.Equals(NormalizeText(song.Artist), targetArtist, StringComparison.OrdinalIgnoreCase))
+                && string.Equals(TextRules.NormalizeSpaces(song.Artist), targetArtist, StringComparison.OrdinalIgnoreCase))
             .ToList();
     }
 
@@ -42,8 +42,8 @@ public static class PlaylistProcessor
         return new PlaylistResult
         {
             Songs = songs,
-            LanguageSummaries = SongOrganizer.GroupByLanguage(songs),
-            ArtistNationalitySummaries = SongOrganizer.GroupByArtistNationality(songs),
+            LanguageSummaries = SongOrganizer.SummarizeByLanguage(songs),
+            ArtistNationalitySummaries = SongOrganizer.SummarizeByArtistNationality(songs),
             Problems = parseResult.Problems,
             // Count only songs where both classification fields are still missing.
             UnknownCount = songs.Count(IsFullyUnknown)
@@ -52,22 +52,6 @@ public static class PlaylistProcessor
 
     private static bool IsFullyUnknown(Song song)
     {
-        return IsMissingLabel(song.Language) && IsMissingLabel(song.ArtistNationality);
-    }
-
-    private static bool IsMissingLabel(string? value)
-    {
-        return string.IsNullOrWhiteSpace(value)
-            || string.Equals(value.Trim(), "Unknown", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static string NormalizeText(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "";
-        }
-
-        return string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        return TextRules.IsMissingLabel(song.Language) && TextRules.IsMissingLabel(song.ArtistNationality);
     }
 }

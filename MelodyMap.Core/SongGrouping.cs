@@ -35,12 +35,7 @@ public static class SongGrouping
 
     private static string NormalizeGroupKey(string? value)
     {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return "Unknown";
-        }
-
-        // Collapse leading, trailing, and repeated spaces into single spaces.
-        return string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var normalized = TextRules.NormalizeSpaces(value);
+        return normalized.Length == 0 ? "Unknown" : normalized;
     }
 }

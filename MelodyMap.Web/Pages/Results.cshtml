@@ -1,5 +1,6 @@
 @page
 @model ResultsModel
+@using MelodyMap.Core
 @{
     ViewData["Title"] = "Results";
 }
@@ -101,9 +102,9 @@ else
                         <ul class="list-group list-group-flush">
                             @foreach (var song in group.Songs)
                             {
+                                var otherCaption = Model.GroupByNationality ? "Language" : "Nationality";
                                 var otherLabel = Model.GroupByNationality ? song.Language : song.ArtistNationality;
-                                var showOtherLabel = !string.IsNullOrWhiteSpace(otherLabel)
-                                    && !string.Equals(otherLabel.Trim(), "Unknown", StringComparison.OrdinalIgnoreCase);
+                                var showOtherLabel = !TextRules.IsMissingLabel(otherLabel);
 
                                 <li class="list-group-item">
                                     <div class="fw-medium">@song.Title</div>
@@ -115,7 +116,7 @@ else
                                     </div>
                                     @if (showOtherLabel)
                                     {
-                                        <div class="small text-muted">@otherLabel</div>
+                                        <div class="small text-muted">@otherCaption: @otherLabel</div>
                                     }
                                 </li>
                             }

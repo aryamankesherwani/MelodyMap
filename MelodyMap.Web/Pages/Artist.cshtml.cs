@@ -9,6 +9,8 @@ namespace MelodyMap.Web.Pages;
 [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class ArtistModel : PageModel
 {
+    public const int MaxDisplayArtistNameLength = 100;
+
     private readonly IMemoryCache _cache;
 
     public ArtistModel(IMemoryCache cache)
@@ -37,6 +39,17 @@ public class ArtistModel : PageModel
         }
 
         Songs = PlaylistProcessor.GetSongsByArtist(cached.Songs, Name);
-        DisplayArtistName = Songs.Count > 0 ? Songs[0].Artist : (Name?.Trim() ?? "");
+        var artistName = Songs.Count > 0 ? Songs[0].Artist : (Name?.Trim() ?? "");
+        DisplayArtistName = TruncateArtistName(artistName);
+    }
+
+    private static string TruncateArtistName(string name)
+    {
+        if (name.Length <= MaxDisplayArtistNameLength)
+        {
+            return name;
+        }
+
+        return string.Concat(name.AsSpan(0, MaxDisplayArtistNameLength - 3), "...");
     }
 }

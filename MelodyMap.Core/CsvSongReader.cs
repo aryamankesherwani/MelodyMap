@@ -123,8 +123,8 @@ public static class CsvSongReader
 
             var language = GetField(row.Fields, languageIndex);
             var nationality = GetField(row.Fields, nationalityIndex);
-            var hasLanguage = IsProvidedLabel(language);
-            var hasNationality = IsProvidedLabel(nationality);
+            var hasLanguage = !TextRules.IsMissingLabel(language);
+            var hasNationality = !TextRules.IsMissingLabel(nationality);
 
             var song = new Song
             {
@@ -281,13 +281,6 @@ public static class CsvSongReader
         }
 
         return -1;
-    }
-
-    private static bool IsProvidedLabel(string value)
-    {
-        // Treat "Unknown" (any case) like a blank cell so it does not count as a user-supplied label.
-        return !string.IsNullOrEmpty(value)
-            && !string.Equals(value, "Unknown", StringComparison.OrdinalIgnoreCase);
     }
 
     private static bool IsBlankRow(List<string> fields)
