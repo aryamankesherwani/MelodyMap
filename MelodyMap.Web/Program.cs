@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using MelodyMap.Web.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 
 const string songRateLimitPolicy = "SongPerIp";
@@ -33,7 +34,7 @@ builder.Services.AddHttpClient(PreviewService.HttpClientName, client =>
 builder.Services.AddScoped<PreviewService>();
 
 // Behind a hosting proxy, RemoteIpAddress is the proxy's address.
-// Forwarded-headers settings will be configured at deploy time so the real visitor IP is used.
+// Outside Development, forwarded headers are configured below so the real visitor IP is used.
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -68,14 +69,39 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        // The real visitor IP is needed for the /Song per-IP rate limit (and X-Forwarded-Proto for HTTPS redirection).
+        // Trusting these headers is only safe because the app is reachable only through the host's front end.
+        // Uses KnownIPNetworks (the .NET 10 replacement for obsolete KnownNetworks, ASPDEPR005).
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+}
+
 // Load the hand-checked dataset once at startup so every request reuses it.
-var datasetStore = DatasetStore.LoadFromAppDirectory(AppContext.BaseDirectory);
-builder.Services.AddSingleton(datasetStore);
+builder.Services.AddSingleton(sp =>
+    DatasetStore.LoadFromAppDirectory(
+        AppContext.BaseDirectory,
+        sp.GetRequiredService<ILogger<DatasetStore>>()));
 
 var app = builder.Build();
 
-// Register at the start of the pipeline so normal, error, 404, and 429 responses all get these headers.
+// Trigger dataset load at startup so any missing-file or parse warnings are logged immediately.
+_ = app.Services.GetRequiredService<DatasetStore>();
+
 var isDevelopment = app.Environment.IsDevelopment();
+
+// Must run as the very first middleware, before the security-headers middleware.
+if (!isDevelopment)
+{
+    app.UseForwardedHeaders();
+}
+
+// Register at the start of the pipeline so normal, error, 404, and 429 responses all get these headers.
 var contentSecurityPolicy = ContentSecurityPolicy.Build();
 app.Use(async (context, next) =>
 {
@@ -121,6 +147,12 @@ app.UseRouting();
 app.UseRateLimiter();
 
 app.UseAuthorization();
+
+app.MapGet("/healthz", (HttpContext context) =>
+{
+    context.Response.Headers.CacheControl = "no-store";
+    return Results.Text("ok", "text/plain");
+});
 
 app.MapStaticAssets();
 app.MapRazorPages()
