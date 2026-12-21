@@ -27,7 +27,7 @@
     "Title": "The Search",
     "Artist": "NF",
     "Language": "English",
-    "ArtistNationality": "USA"
+    "ArtistNationality": "United States"
   },
   {
     "Title": "Cheques",
@@ -46,5 +46,599 @@
     "Artist": "Anuv Jain",
     "Language": "Hindi",
     "ArtistNationality": "India"
+  },
+  {
+    "Title": "LUZ ROJA - Slowed",
+    "Artist": "bxkq",
+    "Language": "Spanish",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "You Say Run",
+    "Artist": "Yuki Hayashi",
+    "Language": "Instrumental",
+    "ArtistNationality": "Japan"
+  },
+  {
+    "Title": "What's Up Danger (with Black Caviar)",
+    "Artist": "Blackway, Black Caviar",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Elevate (feat. Denzel Curry, YBN Cordae, SwaVay, Trevor Rich)",
+    "Artist": "DJ Khalil, Denzel Curry, Cordae, SWAVAY, Trevor Rich",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "VOCE NA MIRA - Slowed",
+    "Artist": "Hwungii, DJ VGK1",
+    "Language": "Portuguese",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "MONTAGEM UNKNOWN",
+    "Artist": "AKXNESHIVA, Avenxir, HamiBeats",
+    "Language": "Portuguese",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Est-ce que tu m'aimes ? - Pilule bleue",
+    "Artist": "GIMS",
+    "Language": "French",
+    "ArtistNationality": "France"
+  },
+  {
+    "Title": "Dracula (with JENNIE)",
+    "Artist": "Tame Impala, JENNIE",
+    "Language": "English",
+    "ArtistNationality": "Australia"
+  },
+  {
+    "Title": "Am I Dreaming (Metro Boomin & A$AP Rocky, Roisee)",
+    "Artist": "Metro Boomin, A$AP Rocky, Roisee",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Ordinary",
+    "Artist": "Alex Warren",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "MONTAGEM PEGADORA - Slowed",
+    "Artist": "Rubikdice, Chilx, WAA",
+    "Language": "Portuguese",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "MONTAGEM RITMADA - Slowed",
+    "Artist": "cape, MXSTERIXD, Tonzão",
+    "Language": "Portuguese",
+    "ArtistNationality": "Brazil"
+  },
+  {
+    "Title": "End of Beginning",
+    "Artist": "Djo",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Annihilate (Spider-Man: Across the Spider-Verse) (Metro Boomin & Swae Lee, Lil Wayne, Offset)",
+    "Artist": "Metro Boomin, Swae Lee, Lil Wayne, Offset",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Dhurandhar - Title Track",
+    "Artist": "Shashwat Sachdev, Hanumankind, Jasmine Sandlas, Sudhir Yaduvanshi, Charanjit Ahuja, Muhammad Sadiq, Ranjit Kaur, Babu Singh Maan",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Right Round",
+    "Artist": "Flo Rida, Kesha",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Sailor Song",
+    "Artist": "Gigi Perez",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Self Aware",
+    "Artist": "Temper City",
+    "Language": "English",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Патрики",
+    "Artist": "Nasty Babe",
+    "Language": "Russian",
+    "ArtistNationality": "Russia"
+  },
+  {
+    "Title": "Dream On (EPIC VERSION)",
+    "Artist": "Boris Harizanov, Stephen Cooper",
+    "Language": "English",
+    "ArtistNationality": "Bulgaria"
+  },
+  {
+    "Title": "Lose My Mind (feat. Doja Cat) [From F1® The Movie]",
+    "Artist": "Don Toliver, Doja Cat, F1 The Album",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Feel Good Inc.",
+    "Artist": "Gorillaz, De La Soul",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "Papaoutai - Afro Soul",
+    "Artist": "mikeeysmind, Chill77, Unjaps",
+    "Language": "French",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "São Paulo (feat. Anitta)",
+    "Artist": "The Weeknd, Anitta",
+    "Language": "Portuguese",
+    "ArtistNationality": "Canada"
+  },
+  {
+    "Title": "Starboy",
+    "Artist": "The Weeknd, Daft Punk",
+    "Language": "English",
+    "ArtistNationality": "Canada"
+  },
+  {
+    "Title": "Atlantis",
+    "Artist": "Seafret",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "Falling",
+    "Artist": "Trevor Daniel",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "POWER",
+    "Artist": "Kanye West",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Judas",
+    "Artist": "Lady Gaga",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Sunflower - Spider-Man: Into the Spider-Verse",
+    "Artist": "Post Malone, Swae Lee",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Montagem Bibi Game - Super Slowed",
+    "Artist": "LXNGVX, Slowboy, Bibi Babydoll",
+    "Language": "Portuguese",
+    "ArtistNationality": "Brazil"
+  },
+  {
+    "Title": "TE CONOCÍ - Alt Version - Super Slowed",
+    "Artist": "bxkq, PXLWYSE",
+    "Language": "Spanish",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "STAY (with Justin Bieber)",
+    "Artist": "The Kid LAROI, Justin Bieber",
+    "Language": "English",
+    "ArtistNationality": "Australia"
+  },
+  {
+    "Title": "Raya - Slowed",
+    "Artist": "Zericxxn",
+    "Language": "Instrumental",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Noche Eterna",
+    "Artist": "Flame Runner, RVNGE",
+    "Language": "Spanish",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "HEAVENLY JUMPSTYLE",
+    "Artist": "TWXNY, Sxilwix, INNXCENCE",
+    "Language": "Instrumental",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Jaan Se Guzarte Hain",
+    "Artist": "Shashwat Sachdev, Khan Saab, Nusrat Fateh Ali Khan",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Lemon Tree",
+    "Artist": "Fools Garden",
+    "Language": "English",
+    "ArtistNationality": "Germany"
+  },
+  {
+    "Title": "Riptide",
+    "Artist": "Vance Joy",
+    "Language": "English",
+    "ArtistNationality": "Australia"
+  },
+  {
+    "Title": "Shoorveer",
+    "Artist": "Rapperiya Baalam, Rajneesh Jaipuri, Honey Trouper",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "TORE UP",
+    "Artist": "Don Toliver",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "NO BATIDÃO",
+    "Artist": "ZXKAI, slxughter",
+    "Language": "Portuguese",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Cradles",
+    "Artist": "Sub Urban",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Beggin'",
+    "Artist": "Måneskin",
+    "Language": "English",
+    "ArtistNationality": "Italy"
+  },
+  {
+    "Title": "Dreamers [Music from the FIFA World Cup Qatar 2022 Official Soundtrack]",
+    "Artist": "Jung Kook, BTS, FIFA Sound",
+    "Language": "English",
+    "ArtistNationality": "South Korea"
+  },
+  {
+    "Title": "The Night We Met",
+    "Artist": "Lord Huron",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "back to friends",
+    "Artist": "sombr",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "WE ON GO",
+    "Artist": "BIA",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Demons",
+    "Artist": "Imagine Dragons",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Notion",
+    "Artist": "The Rare Occasions",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "bad feeling (oompa loompa)",
+    "Artist": "Jagwar Twin, sir lucius",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Ishq Jalakar - Karvaan",
+    "Artist": "Shashwat Sachdev, Shahzad Ali, Subhadeep Das Chowdhury, Armaan Khan, Irshad Kamil, Roshan, Sahir Ludhianvi",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Night Changes",
+    "Artist": "One Direction",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "Tokyo Drift (Fast & Furious) - From \"The Fast And The Furious: Tokyo Drift\" Soundtrack",
+    "Artist": "Teriyaki Boyz",
+    "Language": "Japanese",
+    "ArtistNationality": "Japan"
+  },
+  {
+    "Title": "ただ、君のままで",
+    "Artist": "Sou",
+    "Language": "Japanese",
+    "ArtistNationality": "Japan"
+  },
+  {
+    "Title": "Hero too",
+    "Artist": "KYOKA JIRO Starring Chrissy Costanza, Yuki Hayashi",
+    "Language": "English",
+    "ArtistNationality": "Japan"
+  },
+  {
+    "Title": "Blinding Lights",
+    "Artist": "The Weeknd",
+    "Language": "English",
+    "ArtistNationality": "Canada"
+  },
+  {
+    "Title": "Mi Gente",
+    "Artist": "J Balvin, Willy William",
+    "Language": "Spanish",
+    "ArtistNationality": "Colombia"
+  },
+  {
+    "Title": "Dhurandhar The Revenge - Aari Aari",
+    "Artist": "Shashwat Sachdev, Bombay Rockers, Irshad Kamil, Khan Saab, Reble, Token, Jasmine Sandlas, Sudhir Yaduvanshi",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Let Her Go (feat. Ed Sheeran) - Anniversary Edition",
+    "Artist": "Passenger, Ed Sheeran",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "Be Alright",
+    "Artist": "Dean Lewis",
+    "Language": "English",
+    "ArtistNationality": "Australia"
+  },
+  {
+    "Title": "Spirits",
+    "Artist": "The Strumbellas",
+    "Language": "English",
+    "ArtistNationality": "Canada"
+  },
+  {
+    "Title": "Dancin - Krono Remix",
+    "Artist": "Aaron Smith, Krono, Luvli",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "My Ordinary Life",
+    "Artist": "The Living Tombstone",
+    "Language": "English",
+    "ArtistNationality": "Israel"
+  },
+  {
+    "Title": "Eenie Meenie",
+    "Artist": "Sean Kingston, Justin Bieber",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "I Think They Call This Love - Cover",
+    "Artist": "Matthew Ifield",
+    "Language": "English",
+    "ArtistNationality": "Australia"
+  },
+  {
+    "Title": "As It Was",
+    "Artist": "Harry Styles",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "Bairi",
+    "Artist": "Virat, Miss Parul, Pradeep Solanki",
+    "Language": "Haryanvi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "I Ain't Worried",
+    "Artist": "OneRepublic",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "LET THE WORLD BURN",
+    "Artist": "Chris Grey",
+    "Language": "English",
+    "ArtistNationality": "Canada"
+  },
+  {
+    "Title": "Fendi 2",
+    "Artist": "Rakhim, Khim, ayv1o",
+    "Language": "Russian",
+    "ArtistNationality": "Russia"
+  },
+  {
+    "Title": "MONTAGEM GUERREIRO - Super Slowed",
+    "Artist": "Avenxir, SUNJI",
+    "Language": "Portuguese",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Stayin' Alive - From \"Saturday Night Fever\" Soundtrack",
+    "Artist": "Bee Gees",
+    "Language": "English",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Raanjhanaa (From \"Raanjhanaa\")",
+    "Artist": "A.R. Rahman, Jaswinder Singh, Shiraz Uppal",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Closer",
+    "Artist": "The Chainsmokers, Halsey",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Another Love",
+    "Artist": "Tom Odell",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "blue",
+    "Artist": "yung kai",
+    "Language": "English",
+    "ArtistNationality": "Canada"
+  },
+  {
+    "Title": "Inspiration",
+    "Artist": "Unknown Brain, Aviella",
+    "Language": "English",
+    "ArtistNationality": "Germany"
+  },
+  {
+    "Title": "I WANNA BE YOUR SLAVE",
+    "Artist": "Måneskin",
+    "Language": "English",
+    "ArtistNationality": "Italy"
+  },
+  {
+    "Title": "Let Me Love You",
+    "Artist": "DJ Snake, Justin Bieber",
+    "Language": "English",
+    "ArtistNationality": "France"
+  },
+  {
+    "Title": "Breathe",
+    "Artist": "Olly Alexander (Years & Years)",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "Ransom",
+    "Artist": "Lil Tecca",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Stan",
+    "Artist": "Eminem, Dido",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Alone",
+    "Artist": "Marshmello",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Without Me",
+    "Artist": "Eminem",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Fearless Pt. II",
+    "Artist": "Lost Sky, Chris Linton",
+    "Language": "English",
+    "ArtistNationality": "United Kingdom"
+  },
+  {
+    "Title": "Daylight",
+    "Artist": "David Kushner",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Darkside",
+    "Artist": "Alan Walker, Au/Ra, Tomine Harket",
+    "Language": "English",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "Loser",
+    "Artist": "Tame Impala",
+    "Language": "English",
+    "ArtistNationality": "Australia"
+  },
+  {
+    "Title": "All The Stars (with SZA) - From \"Black Panther: The Album\"",
+    "Artist": "Kendrick Lamar, SZA",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "Lean On - J Balvin & Farruko Remix",
+    "Artist": "Major Lazer, MØ, Diplo, DJ Snake, J Balvin, Farruko",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "The Hanging Tree - From \"The Hunger Games: Mockingjay\" Soundtrack",
+    "Artist": "James Newton Howard, Jennifer Lawrence",
+    "Language": "English",
+    "ArtistNationality": "United States"
+  },
+  {
+    "Title": "There's Nothing Holdin' Me Back",
+    "Artist": "Shawn Mendes",
+    "Language": "English",
+    "ArtistNationality": "Canada"
+  },
+  {
+    "Title": "Way down We Go",
+    "Artist": "KALEO",
+    "Language": "English",
+    "ArtistNationality": "Iceland"
+  },
+  {
+    "Title": "Paaro",
+    "Artist": "Aditya Rikhari",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Samjho Na",
+    "Artist": "Aditya Rikhari",
+    "Language": "Hindi",
+    "ArtistNationality": "India"
+  },
+  {
+    "Title": "Free Bird",
+    "Artist": "MOONLGHT",
+    "Language": "English",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "fragment - slowed",
+    "Artist": "slxughter",
+    "Language": "Instrumental",
+    "ArtistNationality": "Unknown"
+  },
+  {
+    "Title": "FUNK CRIMINAL - SLOWED",
+    "Artist": "ICEDMANE, DYSMANE",
+    "Language": "Portuguese",
+    "ArtistNationality": "Unknown"
   }
 ]

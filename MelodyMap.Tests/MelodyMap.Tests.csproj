@@ -23,4 +23,8 @@
     <ProjectReference Include="..\MelodyMap.Web\MelodyMap.Web.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\data\songs.json" Link="data\songs.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

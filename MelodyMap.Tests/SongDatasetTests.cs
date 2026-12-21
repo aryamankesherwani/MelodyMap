@@ -1,3 +1,4 @@
+using System.Text.Json;
 using MelodyMap.Core;
 
 namespace MelodyMap.Tests;
@@ -239,5 +240,107 @@ public class SongDatasetTests
         Assert.Equal("India", output.ArtistNationality);
         Assert.Equal("user", output.Source);
         Assert.Equal("high", output.Confidence);
+    }
+
+    [Fact]
+    public void LoadFromJson_RealDatasetFile_IsValidAndMatchesAllowedValues()
+    {
+        var allowedLanguages = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "English",
+            "Hindi",
+            "Punjabi",
+            "Spanish",
+            "Portuguese",
+            "French",
+            "Russian",
+            "Japanese",
+            "Korean",
+            "Haryanvi",
+            "Instrumental",
+            "Unknown"
+        };
+
+        var allowedNationalities = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "United States",
+            "United Kingdom",
+            "India",
+            "Australia",
+            "Canada",
+            "Japan",
+            "Russia",
+            "France",
+            "Brazil",
+            "Germany",
+            "Italy",
+            "Bulgaria",
+            "South Korea",
+            "Colombia",
+            "Israel",
+            "Norway",
+            "Iceland",
+            "Puerto Rico",
+            "Unknown"
+        };
+
+        var path = Path.Combine(AppContext.BaseDirectory, "data", "songs.json");
+        Assert.True(File.Exists(path), $"Dataset file was not copied to test output: {path}");
+
+        var json = File.ReadAllText(path);
+        var result = SongDataset.LoadFromJson(json);
+
+        Assert.True(
+            result.Problems.Count == 0,
+            "Real dataset reported problems: " + string.Join("; ", result.Problems.Select(p => $"row {p.LineNumber}: {p.Message}")));
+
+        using var document = JsonDocument.Parse(json);
+        var rawSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var rawRowNumber = 0;
+
+        foreach (var element in document.RootElement.EnumerateArray())
+        {
+            rawRowNumber++;
+            var rawTitle = element.TryGetProperty("Title", out var titleProp) && titleProp.ValueKind == JsonValueKind.String
+                ? titleProp.GetString()
+                : null;
+            var rawArtist = element.TryGetProperty("Artist", out var artistProp) && artistProp.ValueKind == JsonValueKind.String
+                ? artistProp.GetString()
+                : null;
+
+            var rowLabel = $"row {rawRowNumber} (Title=\"{rawTitle}\", Artist=\"{rawArtist}\")";
+
+            Assert.True(!string.IsNullOrWhiteSpace(rawTitle), $"Empty Title at {rowLabel}.");
+            Assert.True(rawTitle == rawTitle.Trim(), $"Title has leading or trailing spaces at {rowLabel}.");
+            Assert.True(!string.IsNullOrWhiteSpace(rawArtist), $"Empty Artist at {rowLabel}.");
+            Assert.True(rawArtist == rawArtist.Trim(), $"Artist has leading or trailing spaces at {rowLabel}.");
+
+            var key = $"{TextRules.NormalizeSpaces(rawTitle)}\0{TextRules.NormalizeSpaces(rawArtist)}";
+            Assert.True(rawSeen.Add(key), $"Duplicate Title + Artist at {rowLabel}.");
+        }
+
+        Assert.Equal(rawRowNumber, result.Songs.Count);
+
+        var loadedSeen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < result.Songs.Count; i++)
+        {
+            var song = result.Songs[i];
+            var rowLabel = $"row {i + 1} (Title=\"{song.Title}\", Artist=\"{song.Artist}\")";
+
+            Assert.True(!string.IsNullOrWhiteSpace(song.Title), $"Empty Title at {rowLabel}.");
+            Assert.True(song.Title == song.Title.Trim(), $"Title has leading or trailing spaces at {rowLabel}.");
+            Assert.True(!string.IsNullOrWhiteSpace(song.Artist), $"Empty Artist at {rowLabel}.");
+            Assert.True(song.Artist == song.Artist.Trim(), $"Artist has leading or trailing spaces at {rowLabel}.");
+
+            var key = $"{TextRules.NormalizeSpaces(song.Title)}\0{TextRules.NormalizeSpaces(song.Artist)}";
+            Assert.True(loadedSeen.Add(key), $"Duplicate Title + Artist at {rowLabel}.");
+
+            Assert.True(
+                allowedLanguages.Contains(song.Language),
+                $"Invalid Language \"{song.Language}\" at {rowLabel}.");
+            Assert.True(
+                allowedNationalities.Contains(song.ArtistNationality),
+                $"Invalid ArtistNationality \"{song.ArtistNationality}\" at {rowLabel}.");
+        }
     }
 }
