@@ -36,4 +36,28 @@ public class TextRulesTests
     {
         Assert.Equal(expected, TextRules.IsMissingLabel(input));
     }
+
+    [Fact]
+    public void SplitWords_LowercasesAndPreservesUnicodeCombiningMarks()
+    {
+        Assert.Empty(TextRules.SplitWords(null));
+        Assert.Empty(TextRules.SplitWords("   "));
+        Assert.Empty(TextRules.SplitWords("& - !"));
+        Assert.Equal(["post", "malone", "swae", "lee"], TextRules.SplitWords("Post Malone & Swae-Lee!"));
+        Assert.Equal(["तेरे", "नाम"], TextRules.SplitWords("तेरे नाम"));
+        Assert.Equal(["밤편지"], TextRules.SplitWords("밤편지"));
+    }
+
+    [Fact]
+    public void ContainsWordSequence_MatchesOnlyConsecutiveWholeWords()
+    {
+        string[] haystack = ["post", "malone", "swae", "lee"];
+
+        Assert.True(TextRules.ContainsWordSequence(haystack, ["post", "malone"]));
+        Assert.True(TextRules.ContainsWordSequence(haystack, ["swae", "lee"]));
+        Assert.False(TextRules.ContainsWordSequence(haystack, ["post", "lee"]));
+        Assert.False(TextRules.ContainsWordSequence(haystack, ["mal"]));
+        Assert.False(TextRules.ContainsWordSequence(haystack, []));
+        Assert.False(TextRules.ContainsWordSequence(["post"], ["post", "malone"]));
+    }
 }

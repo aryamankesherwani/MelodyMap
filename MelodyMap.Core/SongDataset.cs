@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace MelodyMap.Core;
@@ -142,10 +143,18 @@ public static class SongDataset
             return copy;
         }
 
-        var targetKey = BuildMatchKey(song.Title, song.Artist);
+        var targetTitleWords = GetTitleKeyWords(song.Title);
+        var targetArtistWords = TextRules.SplitWords(song.Artist);
+
+        if (targetTitleWords.Length == 0 || targetArtistWords.Length == 0)
+        {
+            return copy;
+        }
+
         var match = dataset.FirstOrDefault(entry =>
             entry is not null
-            && string.Equals(BuildMatchKey(entry.Title, entry.Artist), targetKey, StringComparison.OrdinalIgnoreCase));
+            && TitleMatches(entry.Title, targetTitleWords)
+            && ArtistMatches(entry.Artist, targetArtistWords));
 
         if (match is null)
         {
@@ -208,5 +217,107 @@ public static class SongDataset
     {
         // Use a null separator so normalized title/artist boundaries cannot collide.
         return $"{TextRules.NormalizeSpaces(title)}\0{TextRules.NormalizeSpaces(artist)}";
+    }
+
+    private static bool TitleMatches(string? entryTitle, string[] requestedTitleWords)
+    {
+        var entryTitleWords = GetTitleKeyWords(entryTitle);
+        return entryTitleWords.Length == requestedTitleWords.Length
+            && entryTitleWords.SequenceEqual(requestedTitleWords, StringComparer.Ordinal);
+    }
+
+    private static bool ArtistMatches(string? entryArtist, string[] requestedArtistWords)
+    {
+        var firstArtistWords = TextRules.SplitWords(GetFirstArtist(entryArtist));
+        if (firstArtistWords.Length == 0)
+        {
+            return false;
+        }
+
+        return TextRules.ContainsWordSequence(requestedArtistWords, firstArtistWords)
+            || TextRules.ContainsWordSequence(firstArtistWords, requestedArtistWords);
+    }
+
+    private static string GetFirstArtist(string? artist)
+    {
+        if (string.IsNullOrWhiteSpace(artist))
+        {
+            return "";
+        }
+
+        var commaIndex = artist.IndexOf(',');
+        return commaIndex >= 0 ? artist[..commaIndex] : artist;
+    }
+
+    private static string[] GetTitleKeyWords(string? title)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            return [];
+        }
+
+        var cleaned = RemoveBracketedText(title);
+        cleaned = TrimFromFirstSpacedDash(cleaned);
+
+        var keyWords = TextRules.SplitWords(cleaned);
+        return keyWords.Length > 0 ? keyWords : TextRules.SplitWords(title);
+    }
+
+    private static string RemoveBracketedText(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        var parenDepth = 0;
+        var bracketDepth = 0;
+
+        foreach (var ch in value)
+        {
+            if (ch == '(')
+            {
+                if (parenDepth == 0 && bracketDepth == 0)
+                {
+                    builder.Append(' ');
+                }
+
+                parenDepth++;
+            }
+            else if (ch == ')' && parenDepth > 0)
+            {
+                parenDepth--;
+            }
+            else if (ch == '[')
+            {
+                if (parenDepth == 0 && bracketDepth == 0)
+                {
+                    builder.Append(' ');
+                }
+
+                bracketDepth++;
+            }
+            else if (ch == ']' && bracketDepth > 0)
+            {
+                bracketDepth--;
+            }
+            else if (parenDepth == 0 && bracketDepth == 0)
+            {
+                builder.Append(ch);
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private static string TrimFromFirstSpacedDash(string value)
+    {
+        for (var i = 1; i < value.Length - 1; i++)
+        {
+            if (char.IsWhiteSpace(value[i - 1])
+                && value[i] is '-' or '\u2013' or '\u2014'
+                && char.IsWhiteSpace(value[i + 1]))
+            {
+                return value[..(i - 1)];
+            }
+        }
+
+        return value;
     }
 }

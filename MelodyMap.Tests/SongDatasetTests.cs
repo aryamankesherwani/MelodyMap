@@ -243,6 +243,253 @@ public class SongDatasetTests
     }
 
     [Fact]
+    public void Lookup_TitleWithSpacedDashAndMultipleArtists_MatchesFirstArtistOnly()
+    {
+        const string json = """
+            [
+              {
+                "Title": "Sunflower - Spider-Man: Into the Spider-Verse",
+                "Artist": "Post Malone, Swae Lee",
+                "Language": "English",
+                "ArtistNationality": "United States"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+
+        var firstArtistMatch = SongDataset.Lookup(new Song { Title = "Sunflower", Artist = "Post Malone" }, dataset);
+        var combinedArtistMatch = SongDataset.Lookup(new Song { Title = "Sunflower", Artist = "Post Malone & Swae Lee" }, dataset);
+        var secondArtistResult = SongDataset.Lookup(new Song { Title = "Sunflower", Artist = "Swae Lee" }, dataset);
+
+        Assert.Equal("English", firstArtistMatch.Language);
+        Assert.Equal("United States", firstArtistMatch.ArtistNationality);
+        Assert.Equal("dataset", firstArtistMatch.Source);
+        Assert.Equal("high", firstArtistMatch.Confidence);
+
+        Assert.Equal("English", combinedArtistMatch.Language);
+        Assert.Equal("United States", combinedArtistMatch.ArtistNationality);
+        Assert.Equal("dataset", combinedArtistMatch.Source);
+        Assert.Equal("high", combinedArtistMatch.Confidence);
+
+        Assert.Equal("Unknown", secondArtistResult.Language);
+        Assert.Equal("Unknown", secondArtistResult.ArtistNationality);
+        Assert.Equal("", secondArtistResult.Source);
+    }
+
+    [Fact]
+    public void Lookup_TitleWithParenthesesAndCoArtist_MatchesFirstArtist()
+    {
+        const string json = """
+            [
+              {
+                "Title": "What's Up Danger (with Black Caviar)",
+                "Artist": "Blackway, Black Caviar",
+                "Language": "English",
+                "ArtistNationality": "United States"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+        var output = SongDataset.Lookup(new Song { Title = "What's Up Danger", Artist = "Blackway" }, dataset);
+
+        Assert.Equal("English", output.Language);
+        Assert.Equal("United States", output.ArtistNationality);
+        Assert.Equal("dataset", output.Source);
+        Assert.Equal("high", output.Confidence);
+    }
+
+    [Fact]
+    public void Lookup_SameTitleDifferentArtist_DoesNotMatch()
+    {
+        const string json = """
+            [
+              {
+                "Title": "Closer",
+                "Artist": "The Chainsmokers, Halsey",
+                "Language": "English",
+                "ArtistNationality": "United States"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+        var output = SongDataset.Lookup(new Song { Title = "Closer", Artist = "Nine Inch Nails" }, dataset);
+
+        Assert.Equal("Unknown", output.Language);
+        Assert.Equal("Unknown", output.ArtistNationality);
+        Assert.Equal("", output.Source);
+    }
+
+    [Fact]
+    public void Lookup_Stan_MatchesEminemButNotDido()
+    {
+        const string json = """
+            [
+              {
+                "Title": "Stan",
+                "Artist": "Eminem, Dido",
+                "Language": "English",
+                "ArtistNationality": "United States"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+
+        var eminemOutput = SongDataset.Lookup(new Song { Title = "Stan", Artist = "Eminem" }, dataset);
+        var didoOutput = SongDataset.Lookup(new Song { Title = "Stan", Artist = "Dido" }, dataset);
+
+        Assert.Equal("English", eminemOutput.Language);
+        Assert.Equal("United States", eminemOutput.ArtistNationality);
+        Assert.Equal("dataset", eminemOutput.Source);
+
+        Assert.Equal("Unknown", didoOutput.Language);
+        Assert.Equal("Unknown", didoOutput.ArtistNationality);
+        Assert.Equal("", didoOutput.Source);
+    }
+
+    [Fact]
+    public void Lookup_BracketOnlyTitle_FallsBackToFullTitleWords()
+    {
+        const string json = """
+            [
+              {
+                "Title": "(Intro)",
+                "Artist": "The Band",
+                "Language": "Instrumental",
+                "ArtistNationality": "United Kingdom"
+              },
+              {
+                "Title": "[Interlude]",
+                "Artist": "The Band",
+                "Language": "English",
+                "ArtistNationality": "Canada"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+
+        var introMatch = SongDataset.Lookup(new Song { Title = "(Intro)", Artist = "The Band" }, dataset);
+        var interludeMatch = SongDataset.Lookup(new Song { Title = "Interlude", Artist = "The Band" }, dataset);
+        var outroNoMatch = SongDataset.Lookup(new Song { Title = "(Outro)", Artist = "The Band" }, dataset);
+
+        Assert.Equal("Instrumental", introMatch.Language);
+        Assert.Equal("United Kingdom", introMatch.ArtistNationality);
+
+        Assert.Equal("English", interludeMatch.Language);
+        Assert.Equal("Canada", interludeMatch.ArtistNationality);
+
+        Assert.Equal("Unknown", outroNoMatch.Language);
+        Assert.Equal("Unknown", outroNoMatch.ArtistNationality);
+    }
+
+    [Fact]
+    public void Lookup_DashInsideWordIsNotSeparator_AndSpacedEnAndEmDashesAreSeparators()
+    {
+        const string json = """
+            [
+              {
+                "Title": "Spider-Man",
+                "Artist": "Michael Giacchino",
+                "Language": "Instrumental",
+                "ArtistNationality": "United States"
+              },
+              {
+                "Title": "Track One \u2013 Live",
+                "Artist": "Solo Artist",
+                "Language": "English",
+                "ArtistNationality": "Canada"
+              },
+              {
+                "Title": "Track Two \u2014 Radio Edit [Bonus]",
+                "Artist": "Another Artist",
+                "Language": "French",
+                "ArtistNationality": "France"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+
+        var spiderOnly = SongDataset.Lookup(new Song { Title = "Spider", Artist = "Michael Giacchino" }, dataset);
+        var fullSpiderMan = SongDataset.Lookup(new Song { Title = "Spider-Man", Artist = "Michael Giacchino" }, dataset);
+        var enDashMatch = SongDataset.Lookup(new Song { Title = "Track One", Artist = "Solo Artist" }, dataset);
+        var emDashMatch = SongDataset.Lookup(new Song { Title = "Track Two", Artist = "Another Artist" }, dataset);
+
+        Assert.Equal("Unknown", spiderOnly.Language);
+        Assert.Equal("Instrumental", fullSpiderMan.Language);
+        Assert.Equal("English", enDashMatch.Language);
+        Assert.Equal("French", emDashMatch.Language);
+    }
+
+    [Fact]
+    public void Lookup_TwoMatchingEntries_FirstInDatasetOrderWins()
+    {
+        const string json = """
+            [
+              {
+                "Title": "Sunflower - First Entry",
+                "Artist": "Post Malone, Swae Lee",
+                "Language": "English",
+                "ArtistNationality": "United States"
+              },
+              {
+                "Title": "Sunflower (Second Entry)",
+                "Artist": "Post Malone",
+                "Language": "Spanish",
+                "ArtistNationality": "Colombia"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+        var output = SongDataset.Lookup(new Song { Title = "Sunflower", Artist = "Post Malone" }, dataset);
+
+        Assert.Equal("English", output.Language);
+        Assert.Equal("United States", output.ArtistNationality);
+        Assert.Equal("dataset", output.Source);
+        Assert.Equal("high", output.Confidence);
+    }
+
+    [Fact]
+    public void Lookup_MatchedEntryWithUserLabels_KeepsUserLabelsAndSourceAndDoesNotMutateInput()
+    {
+        const string json = """
+            [
+              {
+                "Title": "Sunflower - Spider-Man: Into the Spider-Verse",
+                "Artist": "Post Malone, Swae Lee",
+                "Language": "English",
+                "ArtistNationality": "United States"
+              }
+            ]
+            """;
+
+        var dataset = SongDataset.LoadFromJson(json).Songs;
+        var input = new Song
+        {
+            Title = "Sunflower",
+            Artist = "Post Malone",
+            Language = "Spanish",
+            ArtistNationality = "Unknown",
+            Source = "user",
+            Confidence = "high"
+        };
+
+        var output = SongDataset.Lookup(input, dataset);
+
+        Assert.NotSame(input, output);
+        Assert.Equal("Unknown", input.ArtistNationality);
+        Assert.Equal("Spanish", output.Language);
+        Assert.Equal("United States", output.ArtistNationality);
+        Assert.Equal("user", output.Source);
+        Assert.Equal("high", output.Confidence);
+    }
+
+    [Fact]
     public void LoadFromJson_RealDatasetFile_IsValidAndMatchesAllowedValues()
     {
         var allowedLanguages = new HashSet<string>(StringComparer.Ordinal)

@@ -96,6 +96,9 @@ dotnet test MelodyMap.sln
 - Text copied in different Unicode forms, or containing invisible characters, may fail to match.
 - Results disappear after 30 minutes or when the server restarts.
 - The dataset reflects one person's taste and is small, so most songs outside it show as `Unknown`.
+- Dataset matching ignores brackets and anything after a spaced dash in the title, so a remix or live version gets the same labels as the original.
+- Only the first artist of a dataset entry is matched, so a song filed under a featured artist alone will not match.
+- A short requested artist name that is part of a longer first-artist name can match, if the title also matches.
 
 ## Roadmap
 

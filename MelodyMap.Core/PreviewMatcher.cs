@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using System.Text.Json;
 
 namespace MelodyMap.Core;
@@ -42,8 +40,8 @@ public static class PreviewMatcher
 
     public static PreviewInfo? ChooseMatch(string? title, string? artist, string? itunesJson)
     {
-        var requestedTitleWords = SplitIntoWords(title);
-        var requestedArtistWords = SplitIntoWords(artist);
+        var requestedTitleWords = TextRules.SplitWords(title);
+        var requestedArtistWords = TextRules.SplitWords(artist);
 
         if (requestedTitleWords.Length == 0
             || requestedArtistWords.Length == 0
@@ -88,7 +86,7 @@ public static class PreviewMatcher
 
                 var resultArtist = GetStringProperty(item, "artistName");
                 var resultTrack = GetStringProperty(item, "trackName");
-                var resultTrackWords = SplitIntoWords(resultTrack);
+                var resultTrackWords = TextRules.SplitWords(resultTrack);
 
                 if (!ArtistMatches(resultArtist, requestedArtistWords)
                     || !TitleMatches(resultTrackWords, requestedTitleWords))
@@ -96,7 +94,7 @@ public static class PreviewMatcher
                     continue;
                 }
 
-                var resultCollectionWords = SplitIntoWords(GetStringProperty(item, "collectionName"));
+                var resultCollectionWords = TextRules.SplitWords(GetStringProperty(item, "collectionName"));
                 if (HasUnrequestedVersionWord(resultTrackWords, resultCollectionWords, requestedTitleWords))
                 {
                     continue;
@@ -141,8 +139,8 @@ public static class PreviewMatcher
 
     private static bool ArtistMatches(string resultArtist, string[] requestedArtistWords)
     {
-        var resultArtistWords = SplitIntoWords(resultArtist);
-        return ContainsWordSequence(resultArtistWords, requestedArtistWords);
+        var resultArtistWords = TextRules.SplitWords(resultArtist);
+        return TextRules.ContainsWordSequence(resultArtistWords, requestedArtistWords);
     }
 
     private static bool TitleMatches(string[] resultTrackWords, string[] requestedTitleWords)
@@ -153,8 +151,8 @@ public static class PreviewMatcher
         }
 
         // Accept either direction so soundtrack suffixes or shorter track names still match.
-        return ContainsWordSequence(resultTrackWords, requestedTitleWords)
-            || ContainsWordSequence(requestedTitleWords, resultTrackWords);
+        return TextRules.ContainsWordSequence(resultTrackWords, requestedTitleWords)
+            || TextRules.ContainsWordSequence(requestedTitleWords, resultTrackWords);
     }
 
     private static bool HasUnrequestedVersionWord(
@@ -165,13 +163,13 @@ public static class PreviewMatcher
         foreach (var versionWords in VersionWordSequences)
         {
             // Keep alternate versions when the user explicitly asked for that word in the title.
-            if (ContainsWordSequence(requestedTitleWords, versionWords))
+            if (TextRules.ContainsWordSequence(requestedTitleWords, versionWords))
             {
                 continue;
             }
 
-            if (ContainsWordSequence(resultTrackWords, versionWords)
-                || ContainsWordSequence(resultCollectionWords, versionWords))
+            if (TextRules.ContainsWordSequence(resultTrackWords, versionWords)
+                || TextRules.ContainsWordSequence(resultCollectionWords, versionWords))
             {
                 return true;
             }
@@ -183,7 +181,7 @@ public static class PreviewMatcher
     private static int GetMatchRank(string resultTrack, string[] resultTrackWords, string[] requestedTitleWords)
     {
         if (resultTrackWords.Length == requestedTitleWords.Length
-            && ContainsWordSequence(resultTrackWords, requestedTitleWords))
+            && TextRules.ContainsWordSequence(resultTrackWords, requestedTitleWords))
         {
             return ExactTitleRank;
         }
@@ -201,16 +199,16 @@ public static class PreviewMatcher
         var lower = resultTrack.ToLowerInvariant();
         var index = 0;
 
-        // Walk using the same word boundaries as SplitIntoWords so we can check the exact separator.
+        // Walk using the same word boundaries as TextRules.SplitWords so we can check the exact separator.
         foreach (var expectedWord in requestedTitleWords)
         {
-            while (index < lower.Length && !IsWordCharacter(lower[index]))
+            while (index < lower.Length && !TextRules.IsWordCharacter(lower[index]))
             {
                 index++;
             }
 
             var wordStart = index;
-            while (index < lower.Length && IsWordCharacter(lower[index]))
+            while (index < lower.Length && TextRules.IsWordCharacter(lower[index]))
             {
                 index++;
             }
@@ -239,13 +237,13 @@ public static class PreviewMatcher
         }
 
         // Stop on closing brackets or punctuation so empty brackets like "()" do not fall through to "from".
-        if (index >= lower.Length || !IsWordCharacter(lower[index]))
+        if (index >= lower.Length || !TextRules.IsWordCharacter(lower[index]))
         {
             return false;
         }
 
         var firstWordStart = index;
-        while (index < lower.Length && IsWordCharacter(lower[index]))
+        while (index < lower.Length && TextRules.IsWordCharacter(lower[index]))
         {
             index++;
         }
@@ -256,78 +254,6 @@ public static class PreviewMatcher
     private static bool IsPartSeparator(char ch)
     {
         return ch is '(' or '[' or '{' or '-' or '\u2013' or '\u2014';
-    }
-
-    private static bool ContainsWordSequence(string[] haystack, string[] needle)
-    {
-        if (needle.Length == 0 || needle.Length > haystack.Length)
-        {
-            return false;
-        }
-
-        for (var start = 0; start <= haystack.Length - needle.Length; start++)
-        {
-            var matched = true;
-            for (var offset = 0; offset < needle.Length; offset++)
-            {
-                if (!string.Equals(haystack[start + offset], needle[offset], StringComparison.Ordinal))
-                {
-                    matched = false;
-                    break;
-                }
-            }
-
-            if (matched)
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private static string[] SplitIntoWords(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return [];
-        }
-
-        var lower = value.ToLowerInvariant();
-        var words = new List<string>();
-        var current = new StringBuilder();
-
-        foreach (var ch in lower)
-        {
-            if (IsWordCharacter(ch))
-            {
-                current.Append(ch);
-            }
-            else if (current.Length > 0)
-            {
-                words.Add(current.ToString());
-                current.Clear();
-            }
-        }
-
-        if (current.Length > 0)
-        {
-            words.Add(current.ToString());
-        }
-
-        return words.ToArray();
-    }
-
-    private static bool IsWordCharacter(char ch)
-    {
-        if (char.IsLetterOrDigit(ch))
-        {
-            return true;
-        }
-
-        // Keep combining marks (such as Devanagari vowel signs) inside the word they modify.
-        var category = CharUnicodeInfo.GetUnicodeCategory(ch);
-        return category is UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark;
     }
 
     private static string? GetSafeUrl(string candidate, string[] allowedDomains)
