@@ -590,4 +590,149 @@ public class SongDatasetTests
                 $"Invalid ArtistNationality \"{song.ArtistNationality}\" at {rowLabel}.");
         }
     }
+
+    [Fact]
+    public void Lookup_RealDataset_EveryRowResolvesToItsOwnLabels()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "data", "songs.json");
+        Assert.True(File.Exists(path), $"Dataset file was not copied to test output: {path}");
+
+        var json = File.ReadAllText(path);
+        var loaded = SongDataset.LoadFromJson(json);
+
+        Assert.True(
+            loaded.Problems.Count == 0,
+            "Real dataset reported problems: " + string.Join("; ", loaded.Problems.Select(p => $"row {p.LineNumber}: {p.Message}")));
+
+        var dataset = loaded.Songs;
+        var unreachable = new List<string>();
+
+        for (var i = 0; i < dataset.Count; i++)
+        {
+            var row = dataset[i];
+            var input = new Song
+            {
+                Title = row.Title,
+                Artist = row.Artist
+            };
+
+            var output = SongDataset.Lookup(input, dataset);
+
+            if (string.Equals(output.Language, row.Language, StringComparison.Ordinal)
+                && string.Equals(output.ArtistNationality, row.ArtistNationality, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var capturingIndex = FindFirstMatchingRowIndex(input, dataset, i);
+            var rowLabel = $"row {i + 1} (Title=\"{row.Title}\", Artist=\"{row.Artist}\", expected Language=\"{row.Language}\", ArtistNationality=\"{row.ArtistNationality}\")";
+
+            if (capturingIndex >= 0)
+            {
+                var capturedBy = dataset[capturingIndex];
+                unreachable.Add(
+                    $"{rowLabel} was captured by row {capturingIndex + 1} (Title=\"{capturedBy.Title}\", Artist=\"{capturedBy.Artist}\", Language=\"{capturedBy.Language}\", ArtistNationality=\"{capturedBy.ArtistNationality}\")");
+            }
+            else
+            {
+                unreachable.Add(
+                    $"{rowLabel} returned Language=\"{output.Language}\", ArtistNationality=\"{output.ArtistNationality}\" (no earlier matching row found)");
+            }
+        }
+
+        Assert.True(
+            unreachable.Count == 0,
+            $"Found {unreachable.Count} unreachable row(s) in data/songs.json:\n" + string.Join("\n", unreachable));
+    }
+
+    [Fact]
+    public void Lookup_RealDataset_MultiArtistRowsMatchFirstArtistAndAllArtistsJoined()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "data", "songs.json");
+        Assert.True(File.Exists(path), $"Dataset file was not copied to test output: {path}");
+
+        var json = File.ReadAllText(path);
+        var loaded = SongDataset.LoadFromJson(json);
+
+        Assert.True(
+            loaded.Problems.Count == 0,
+            "Real dataset reported problems: " + string.Join("; ", loaded.Problems.Select(p => $"row {p.LineNumber}: {p.Message}")));
+
+        var dataset = loaded.Songs;
+        var multiArtistRowsChecked = 0;
+        var failures = new List<string>();
+
+        for (var i = 0; i < dataset.Count; i++)
+        {
+            var row = dataset[i];
+            var artists = row.Artist.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            if (artists.Length < 2)
+            {
+                continue;
+            }
+
+            multiArtistRowsChecked++;
+
+            var queries = new[]
+            {
+                (Label: "first artist", Artist: artists[0]),
+                (Label: "all artists joined with \", \"", Artist: string.Join(", ", artists))
+            };
+
+            foreach (var query in queries)
+            {
+                var input = new Song
+                {
+                    Title = row.Title,
+                    Artist = query.Artist
+                };
+
+                var output = SongDataset.Lookup(input, dataset);
+                var hasExpectedLabels = string.Equals(output.Language, row.Language, StringComparison.Ordinal)
+                    && string.Equals(output.ArtistNationality, row.ArtistNationality, StringComparison.Ordinal);
+                var hasKnownLabel = !TextRules.IsMissingLabel(row.Language) || !TextRules.IsMissingLabel(row.ArtistNationality);
+                var matched = hasExpectedLabels && (!hasKnownLabel || string.Equals(output.Source, "dataset", StringComparison.Ordinal));
+
+                if (!matched)
+                {
+                    var capturingIndex = FindFirstMatchingRowIndex(input, dataset, i);
+                    var detail = capturingIndex >= 0
+                        ? $"captured by row {capturingIndex + 1} (Title=\"{dataset[capturingIndex].Title}\", Artist=\"{dataset[capturingIndex].Artist}\")"
+                        : $"returned Language=\"{output.Language}\", ArtistNationality=\"{output.ArtistNationality}\", Source=\"{output.Source}\"";
+
+                    failures.Add(
+                        $"row {i + 1} (Title=\"{row.Title}\", Artist=\"{row.Artist}\") failed lookup using {query.Label} (\"{query.Artist}\"): {detail}");
+                }
+            }
+        }
+
+        Assert.True(multiArtistRowsChecked > 0, "Expected at least one multi-artist row in data/songs.json.");
+        Assert.True(
+            failures.Count == 0,
+            $"Found {failures.Count} multi-artist lookup failure(s) in data/songs.json:\n" + string.Join("\n", failures));
+    }
+
+    private static int FindFirstMatchingRowIndex(Song input, List<Song> dataset, int exclusiveEndIndex)
+    {
+        for (var j = 0; j < exclusiveEndIndex; j++)
+        {
+            var candidate = dataset[j];
+            // Probe with sentinel labels so even rows with Unknown fields register as a match.
+            var probe = new Song
+            {
+                Title = candidate.Title,
+                Artist = candidate.Artist,
+                Language = "__PROBE__",
+                ArtistNationality = "__PROBE__"
+            };
+
+            var result = SongDataset.Lookup(input, [probe]);
+            if (string.Equals(result.Source, "dataset", StringComparison.Ordinal))
+            {
+                return j;
+            }
+        }
+
+        return -1;
+    }
 }
