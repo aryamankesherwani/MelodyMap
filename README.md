@@ -2,9 +2,6 @@
 
 Sort a playlist by **song language** and **artist nationality**, browse it by artist, and hear 30-second previews.
 
-> **Live demo:** [add the link here after deployment]
->
-> **Screenshots:** [add 3: the input page, the grouped results, and a song page with the preview player]
 
 ## What it does
 
